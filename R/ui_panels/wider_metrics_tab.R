@@ -8,7 +8,7 @@
 # # ---------------------------------------------------------------------------------------------------------------
 
 wider_metrics_tab_panel <- function() {
-  tabPanel(
+  bslib::nav_panel(
     "Wider teacher supply metrics",
     gov_main_layout(
       gov_row(
@@ -24,7 +24,7 @@ wider_metrics_tab_panel <- function() {
         # Tabs ---------------------------------------------------------------
         column(
           width = 12,
-          tabsetPanel(
+          bslib::navset_tab(
             id = "wider_metrics_tabsetpanels",
 
             #####################################################################
@@ -33,7 +33,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               "Introduction",
               gov_main_layout(
                 heading_text("Introduction", level = 2, size = "m"),

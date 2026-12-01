@@ -15,7 +15,7 @@
 #                                 can change with the selected measure
 #   file_type_<prefix>            download file type
 #   <prefix>_timeseries_plot      chart
-#   <prefix>_title_table_ui       table title
+#   table_<prefix>_measures       table, whose caption is updated to the title
 #   table_<prefix>_measures       table
 #   download_button_ui_<prefix>   download button
 #   download_<prefix>_measures    download handler
@@ -216,11 +216,15 @@ swc_tab_server <- function(
     build_swc_measure_title(filtered(), selected_breakdown())
   })
 
-  # Render the reactive title as GOV.UK-styled heading text
-  # uiOutput() is used in the tab UI to allow this to update dynamically
+  # Update the table caption to the reactive title
+  # The caption is set in the tab UI and updated here as the filters change
 
-  output[[paste0(prefix, "_title_table_ui")]] <- renderUI({
-    heading_text(title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      paste0("table_", prefix, "_measures"),
+      caption = title()
+    )
   })
 
   # Table: SWC measures table for app (interactive via govReactable)

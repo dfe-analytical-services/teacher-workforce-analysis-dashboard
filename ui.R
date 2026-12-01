@@ -19,7 +19,8 @@
 #
 # -----------------------------------------------------------------------------
 ui <- function(input, output, session) {
-  bslib::page_fluid(
+  shinyGovstyle::gov_page(
+    width = "full",
     # Set application metadata ------------------------------------------------
     tags$head(HTML(
       "<title>Teacher workforce analysis dashboard (England)</title>"
@@ -30,7 +31,7 @@ ui <- function(input, output, session) {
     tags$html(lang = "en"),
 
     # Add meta description for search engines
-    meta() %>%
+    meta() |>
       meta_general(
         application_name = "Teacher workforce analysis dashboard (England)",
         description = "Teacher workforce analysis dashboard (England)",
@@ -56,25 +57,24 @@ ui <- function(input, output, session) {
     # Setting up cookie consent based on a cookie recording the consent:
     dfeshiny::dfe_cookies_script(),
     dfeshiny::cookies_banner_ui(
-      name = "Teacher workforce analysis dashboard (England)"
+      name = site_title
     ),
 
     # Skip_to_main ------------------------------------------------------------
     # Add a 'Skip to main content' link for keyboard users to bypass navigation.
     # It stays hidden unless focused via tabbing
-    skip_to_main(),
+    shinyGovstyle::skip_to_main(),
 
     # Google analytics --------------------------------------------------------
     tags$head(includeHTML(("google-analytics.html"))),
 
 
     # Header ------------------------------------------------------------------
-    max_width_overrides(),
     shinyGovstyle::header(
-      org_name = "Department for Education",
-      service_name = "Teacher workforce analysis dashboard (England)"
+      org_name = "Department for Education"
     ),
-    service_navigation(
+    shinyGovstyle::service_navigation(
+      service_name = site_title,
       c(
         "Teacher demand and PGITT need" = "link_to_intro_pgitt_need",
         "Wider teacher supply metrics" = "link_to_wider_metrics",
@@ -82,7 +82,7 @@ ui <- function(input, output, session) {
       )
     ),
     # Beta banner
-    banner(
+    phase_banner(
       inputId = "beta-banner",
       type = "Beta",
       label = paste0(
@@ -93,22 +93,27 @@ ui <- function(input, output, session) {
         "or email ittstatistics.publications@education.gov.uk with general queries."
       )
     ),
-    gov_main_layout(
-      shiny::tabsetPanel(
-        type = "hidden",
-        id = "navlistPanel",
-        twm_tab_panel(),
-        wider_metrics_tab_panel(),
-        user_guide_panel(),
-        dash_a11y_panel(),
-        shiny::tabPanel(
-          value = "cookies_panel_ui",
-          "Cookies",
+    # Each panel sets its own gov_main_layout() width: full width for the
+    # dashboard pages, standard (narrower) for the text-only pages
+    bslib::navset_hidden(
+      id = "navlistPanel",
+      twm_tab_panel(),
+      wider_metrics_tab_panel(),
+      user_guide_panel(),
+      dash_a11y_panel(),
+      bslib::nav_panel(
+        value = "cookies_panel_ui",
+        "Cookies",
+        gov_main_layout(
+          width = "standard",
           cookies_panel_ui(google_analytics_key = google_analytics_key)
-        ),
-        shiny::tabPanel(
-          value = "support_panel_ui",
-          "Support and feedback",
+        )
+      ),
+      bslib::nav_panel(
+        value = "support_panel_ui",
+        "Support and feedback",
+        gov_main_layout(
+          width = "standard",
           support_panel(
             team_email = "ittstatistics.publications@education.gov.uk",
             contact_name = "Melissa Cook",

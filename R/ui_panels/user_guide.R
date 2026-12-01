@@ -6,9 +6,10 @@
 # # ---------------------------------------------------------------------------------------------------------------
 
 user_guide_panel <- function() {
-  tabPanel(
+  bslib::nav_panel(
     "User guide",
     gov_main_layout(
+      width = "standard",
       gov_row(
         column(
           12,
@@ -194,7 +195,12 @@ user_guide_panel <- function() {
           ),
           heading_text("Data sources and updates", level = 2, size = "m"),
           gov_text(em("'Teacher demand and PGITT need'"), " section:"),
-          govReactableOutput("data_sources_updates", caption = ""),
+          govReactableOutput(
+            "data_sources_updates",
+            caption = "Data sources and last updated dates for the dashboard tabs",
+            caption_size = "s",
+            heading_level = 3L
+          ),
           heading_text("User tips", level = 2, size = "m"),
           tags$ul(
             tags$li(

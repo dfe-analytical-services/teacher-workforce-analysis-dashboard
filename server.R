@@ -66,10 +66,10 @@ server <- function(input, output, session) {
   # starting tab regardless of bookmarked state.
   session$onFlushed(
     function() {
-      updateTabsetPanel(
-        session,
-        inputId = "twm_tabsetpanels",
-        selected = "Introduction"
+      bslib::nav_select(
+        "twm_tabsetpanels",
+        selected = "Introduction",
+        session = session
       )
     },
     once = TRUE
@@ -263,11 +263,11 @@ server <- function(input, output, session) {
   # Build a reactive title for the selected school phase/subject
   # for the pupil/teacher numbers table
 
-  output$pupil_teacher_table_title <- renderUI({
-    heading_text(
-      unique(pt_data_filtered()$phase)[1],
-      level = 3,
-      size = "s"
+  observe({
+    update_reactable_caption(
+      session,
+      "pupil_teacher_table",
+      caption = unique(pt_data_filtered()$phase)[1]
     )
   })
 
@@ -503,13 +503,14 @@ server <- function(input, output, session) {
     )
   })
 
-  # Render reactive table title as GOV.UK–styled text
-  # uiOutput() is used in the twm_tab UI to allow this to update dynamically
+  # Update the table caption to match the selected filters
 
-  # For table
-
-  output$pgitt_need_ts_title_ui <- renderUI({
-    heading_text(pgitt_need_ts_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "pgitt_need_timeseries_table",
+      caption = pgitt_need_ts_title()
+    )
   })
 
   # Table: PGITT trainee need timeseries table for app (interactive via govReactable)
@@ -685,8 +686,12 @@ server <- function(input, output, session) {
 
   # Render the text in heading_text format
 
-  output$drivers_table_1_heading <- renderUI({
-    heading_text(drivers_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "table_pgitt_need_diff",
+      caption = drivers_title()
+    )
   })
 
   # Plot builder for drivers analysis which adds title & larger text for downloads
@@ -1049,13 +1054,14 @@ server <- function(input, output, session) {
     build_flow_traj_title(flow_filtered())
   })
 
-  # Render the reactive title as GOV.UK–styled body text
-  # uiOutput() is used in the twm_tab UI to allow this to update dynamically
+  # Update the table caption to match the selected filters
 
-  # For table
-
-  output$flow_traj_title_table_ui <- renderUI({
-    heading_text(flow_traj_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "table_flow_trajectories",
+      caption = flow_traj_title()
+    )
   })
 
   # Table: Flow trajectories table for app (interactive via reactable)
@@ -1297,13 +1303,11 @@ server <- function(input, output, session) {
   # Teacher demand and PGITT need - Introduction link
 
   observeEvent(input$link_to_intro_pgitt_need, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "Teacher demand and PGITT need"
     )
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Introduction"
     )
@@ -1315,8 +1319,7 @@ server <- function(input, output, session) {
   # Teacher demand trajectories link
 
   observeEvent(input$link_to_teacher_demand_traj, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Teacher demand trajectories"
     )
@@ -1327,8 +1330,7 @@ server <- function(input, output, session) {
   # PGITT trainee need calculation link
 
   observeEvent(input$link_to_pgitt_need_calc, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "PGITT trainee need calculation"
     )
@@ -1339,8 +1341,7 @@ server <- function(input, output, session) {
   # PGITT trainee need time series link
 
   observeEvent(input$link_to_pgitt_need_ts, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "PGITT trainee need time series"
     )
@@ -1357,8 +1358,7 @@ server <- function(input, output, session) {
       input$link_to_drivers_change_2
     ),
     {
-      updateTabsetPanel(
-        session,
+      bslib::nav_select(
         "twm_tabsetpanels",
         selected = "Drivers of change in PGITT trainee need"
       )
@@ -1370,8 +1370,7 @@ server <- function(input, output, session) {
   # Flow trajectories link
 
   observeEvent(input$link_to_flow_traj, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Flow trajectories"
     )
@@ -1382,9 +1381,8 @@ server <- function(input, output, session) {
   # Sufficiency metrics link
 
   observeEvent(input$link_to_swc_measures, {
-    updateTabsetPanel(session, "navlistPanel", selected = "Wider teacher supply metrics")
-    updateTabsetPanel(
-      session,
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
       "wider_metrics_tabsetpanels",
       selected = "Sufficiency metrics"
     )
@@ -1395,9 +1393,8 @@ server <- function(input, output, session) {
   # Quality metrics link
 
   observeEvent(input$link_to_quality_metrics, {
-    updateTabsetPanel(session, "navlistPanel", selected = "Wider teacher supply metrics")
-    updateTabsetPanel(
-      session,
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
       "wider_metrics_tabsetpanels",
       selected = "Quality metrics"
     )
@@ -1408,9 +1405,8 @@ server <- function(input, output, session) {
   # Subject level metrics link
 
   observeEvent(input$link_to_subject_metrics, {
-    updateTabsetPanel(session, "navlistPanel", selected = "Wider teacher supply metrics")
-    updateTabsetPanel(
-      session,
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
       "wider_metrics_tabsetpanels",
       selected = "Subject level metrics"
     )
@@ -1421,9 +1417,8 @@ server <- function(input, output, session) {
   # PGITT metrics link
 
   observeEvent(input$link_to_pgitt_metrics, {
-    updateTabsetPanel(session, "navlistPanel", selected = "Wider teacher supply metrics")
-    updateTabsetPanel(
-      session,
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
       "wider_metrics_tabsetpanels",
       selected = "PGITT metrics"
     )
@@ -1435,7 +1430,7 @@ server <- function(input, output, session) {
   # Within the intro tab within the Teacher demand and PGITT need panel
 
   observeEvent(input$link_to_user_guide_intro, {
-    updateTabsetPanel(session, "navlistPanel", selected = "User guide")
+    bslib::nav_select("navlistPanel", selected = "User guide")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
@@ -1444,7 +1439,7 @@ server <- function(input, output, session) {
   # Within service navigation
 
   observeEvent(input$link_to_user_guide_serv_nav, {
-    updateTabsetPanel(session, "navlistPanel", selected = "User guide")
+    bslib::nav_select("navlistPanel", selected = "User guide")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
@@ -1453,9 +1448,8 @@ server <- function(input, output, session) {
   # Wider teacher supply metrics link (service navigation)
 
   observeEvent(input$link_to_wider_metrics, {
-    updateTabsetPanel(session, "navlistPanel", selected = "Wider teacher supply metrics")
-    updateTabsetPanel(
-      session,
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
       "wider_metrics_tabsetpanels",
       selected = "Introduction"
     )
@@ -1466,19 +1460,18 @@ server <- function(input, output, session) {
   # Support and feedback link
 
   observeEvent(input$link_to_support, {
-    updateTabsetPanel(session, "navlistPanel", selected = "support_panel_ui")
+    bslib::nav_select("navlistPanel", selected = "support_panel_ui")
   })
 
   # footer links -----------------------
   shiny::observeEvent(input$accessibility_footer_link, {
-    shiny::updateTabsetPanel(session, "navlistPanel", selected = "a11y_panel")
+    bslib::nav_select("navlistPanel", selected = "a11y_panel")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
 
   shiny::observeEvent(input$cookies_footer_link, {
-    shiny::updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "cookies_panel_ui"
     )
@@ -1487,8 +1480,7 @@ server <- function(input, output, session) {
   })
 
   shiny::observeEvent(input$support_footer_link, {
-    shiny::updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "support_panel_ui"
     )

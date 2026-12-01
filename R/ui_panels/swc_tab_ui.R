@@ -49,7 +49,7 @@ swc_tab_panel <- function(
 ) {
   has_second_filter <- !is.null(breakdown_choices) || !is.null(teacher_type_choices)
 
-  tabPanel(
+  bslib::nav_panel(
     id = paste0(prefix, "_measures"),
     title,
     gov_main_layout(
@@ -77,15 +77,15 @@ swc_tab_panel <- function(
 
           # Mini tab 2 - table
           table_output = div(
-            uiOutput(paste0(prefix, "_title_table_ui")),
-            gov_text(
-              tags$small("Source: ", data_source_link, ".")
-            ),
+            # Caption is updated from the server to match the selected filters
             govReactableOutput(
               paste0("table_", prefix, "_measures"),
-              caption = "",
+              caption = measure_choices[[1]],
               caption_size = "s",
-              heading_level = "h3"
+              heading_level = 3L
+            ),
+            gov_text(
+              tags$small("Source: ", data_source_link, ".")
             )
           ),
 

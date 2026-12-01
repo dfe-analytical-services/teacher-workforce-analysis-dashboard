@@ -6,7 +6,7 @@
 # # ---------------------------------------------------------------------------------------------------------------
 
 twm_tab_panel <- function() {
-  tabPanel(
+  bslib::nav_panel(
     "Teacher demand and PGITT need",
     gov_main_layout(
       gov_row(
@@ -22,7 +22,7 @@ twm_tab_panel <- function() {
         # Tabs ---------------------------------------------------------------
         column(
           width = 12,
-          tabsetPanel(
+          bslib::navset_tab(
             id = "twm_tabsetpanels",
 
             #####################################################################
@@ -31,7 +31,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               "Introduction",
               gov_main_layout(
                 heading_text("Introduction", level = 2, size = "m"),
@@ -197,7 +197,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "teacher_demand_traj",
               "Teacher demand trajectories",
               gov_main_layout(
@@ -230,12 +230,11 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      # Reactive table title
-                      uiOutput("pupil_teacher_table_title"),
+                      # Caption is updated from the server to match the selected phase
                       govReactableOutput("pupil_teacher_table",
-                        caption = "",
+                        caption = "Pupil and teacher numbers",
                         caption_size = "s",
-                        heading_level = "h3"
+                        heading_level = 3L
                       )
                     ),
 
@@ -379,7 +378,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "pgitt_need_calc",
               "PGITT trainee need calculation",
               gov_main_layout(
@@ -530,7 +529,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "pgitt_need_ts",
               "PGITT trainee need time series",
               gov_main_layout(
@@ -560,10 +559,10 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      uiOutput("pgitt_need_ts_title_ui"),
+                      # Caption is updated from the server to match the selected filters
                       govReactableOutput("pgitt_need_timeseries_table",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
+                        caption = "PGITT trainee need time series",
+                        caption_size = "s", heading_level = 3L
                       )
                     ),
 
@@ -672,7 +671,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "drivers_change",
               "Drivers of change in PGITT trainee need",
               gov_main_layout(
@@ -700,15 +699,14 @@ twm_tab_panel <- function() {
                     ),
                     # Mini tab 2 - table
                     table_output = div(
-                      # Reactive table title
-                      uiOutput("drivers_table_1_heading"),
+                      # Caption is updated from the server to match the selected filters
                       govReactableOutput("table_pgitt_need_diff",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
+                        caption = "Change in PGITT trainee need",
+                        caption_size = "s", heading_level = 3L
                       ),
                       govReactableOutput("table_drivers_breakdown",
                         caption = "Drivers of change in PGITT trainee need",
-                        caption_size = "s", heading_level = "h3"
+                        caption_size = "s", heading_level = 3L
                       )
                     ),
 
@@ -912,7 +910,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "flow_traj",
               "Flow trajectories",
               gov_main_layout(
@@ -940,15 +938,15 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      uiOutput("flow_traj_title_table_ui"),
+                      # Caption is updated from the server to match the selected filters
+                      govReactableOutput("table_flow_trajectories",
+                        caption = "Flow trajectories",
+                        caption_size = "s", heading_level = 3L
+                      ),
                       gov_text(
                         tags$small("This table shows the latest data which relates to the April 2026 publication.
                              This was the latest data availability at this point in time but this data may differ
                                to the latest School Workforce Census data.")
-                      ),
-                      govReactableOutput("table_flow_trajectories",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
                       )
                     ),
 

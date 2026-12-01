@@ -62,38 +62,31 @@ all_outputs <- c(
   # PGITT trainee need time series tab
   "pgitt_need_timeseries_table",
   "download_button_ui_pgitt_need",
-  "pgitt_need_ts_title_ui",
 
   # Drivers tab
   "table_pgitt_need_diff",
   "table_drivers_breakdown",
   "download_button_ui_drivers",
-  "drivers_table_1_heading",
 
   # Flow trajectories tab
   "table_flow_trajectories",
   "download_button_ui_flows",
-  "flow_traj_title_table_ui",
 
   # Sufficiency metrics tab
   "table_swc_measures",
   "download_button_ui_swc",
-  "swc_title_table_ui",
 
   # Quality metrics tab
   "table_quality_measures",
   "download_button_ui_quality",
-  "quality_title_table_ui",
 
   # Subject level metrics tab
   "table_subject_measures",
   "download_button_ui_subject",
-  "subject_title_table_ui",
 
   # PGITT metrics tab
   "table_itt_measures",
-  "download_button_ui_itt",
-  "itt_title_table_ui"
+  "download_button_ui_itt"
 )
 
 

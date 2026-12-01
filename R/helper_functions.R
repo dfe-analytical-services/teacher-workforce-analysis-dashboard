@@ -527,7 +527,7 @@ build_swc_measure_title <- function(df, breakdown_label = NULL) {
 # Create tabbed output panel with optional chart, table, and download tabs
 # --------------------------------------------------------------------------------------
 #
-# Generates a Shiny `tabsetPanel` containing up to three tabs:
+# Generates a bslib `navset_tab` containing up to three tabs:
 # "Chart", "Table", and "Download".
 #
 # Tabs are only included when the corresponding output object is supplied.
@@ -548,7 +548,7 @@ build_swc_measure_title <- function(df, breakdown_label = NULL) {
 # param: download_output An optional Shiny UI output object to display in the
 #        "Download" tab. If NULL, the tab is omitted.
 #
-# return: A Shiny `tabsetPanel` containing the supplied tabs.
+# return: A bslib `navset_tab` containing the supplied tabs.
 #
 # example:
 # create_output_tabs(
@@ -569,15 +569,15 @@ create_output_tabs <- function(
   tabs <- Filter(
     Negate(is.null),
     list(
-      if (!is.null(chart_output)) tabPanel("Chart", chart_output),
+      if (!is.null(chart_output)) bslib::nav_panel("Chart", chart_output),
       if (!is.null(table_output)) {
-        tabPanel(
+        bslib::nav_panel(
           "Table",
           div(style = "margin-top: 20px;", table_output)
         )
       },
       if (!is.null(download_output)) {
-        tabPanel(
+        bslib::nav_panel(
           "Download",
           div(style = "margin-top: 40px;", download_output)
         )
@@ -585,64 +585,5 @@ create_output_tabs <- function(
     )
   )
 
-  do.call(tabsetPanel, c(list(id = paste0("main_tabs_", id)), tabs))
-}
-
-# --------------------------------------------------------------------------------------
-# Styling overrides to give a wide, but capped, page width
-# --------------------------------------------------------------------------------------
-#
-# Experimental: a local adaptation of `shinyGovstyle::full_width_overrides()`
-# that caps the page at 1800px rather than allowing it to stretch to 100% of
-# the viewport width.
-#
-# This was added after updating the dashboard to align with the latest GDS
-# styling, including the addition of a GOV.UK service navigation bar and the
-# removal of the left-hand navigation panel. Without a width cap, these
-# changes made the page excessively wide on large monitors.
-#
-# It carries the same caveats as the original function: it is not well tested
-# and may cause unexpected styling issues when used alongside components from
-# other packages, so use with care.
-#
-# Returns: HTML containing CSS styling overrides.
-#
-# Example:
-# max_width_overrides()
-
-max_width_overrides <- function() {
-  shiny::tags$head(
-    shiny::tags$style(
-      shiny::HTML(
-        # Overall overrides
-        ".container-fluid { padding: 0; }",
-        # Match GOV.UK Frontend's own gutter values: 15px (mobile) and 30px
-        # (desktop). Without this, text would start flush against the viewport
-        # edge in a full-width layout, which GOV.UK Frontend normally avoids
-        # via its max-width container and auto margins.
-        # Cap at 1800px and centre with auto margins once the viewport
-        # exceeds that width, rather than stretching to 100% indefinitely.
-        # padding-left/-right are set equally so the gutter is symmetric.
-        ".govuk-width-container { max-width: 1800px; margin-left: auto; margin-right: auto; padding-left: 15px; padding-right: 15px; }",
-        paste0(
-          "@media (min-width: 641px) {",
-          " .govuk-width-container { padding-left: 30px; padding-right: 30px; } }"
-        ),
-        ".govuk-grid-row { margin-left: 0; margin-right: 0; }",
-        "[class*='govuk-grid-column-'] { padding: 0; }",
-        ".govuk-main-wrapper { padding-top: 20px; }",
-
-        # Cookie banner overrides
-        ".govuk-button-group { margin-right: 0px; }",
-
-        # Footer overrides
-        ".govuk-footer { padding: 2rem; }",
-        "html { background-color: #f3f2f1; }",
-
-        # Left content overrides
-        ".govuk-contents-box { margin-left: 0; margin-right: 0; }",
-        ".govuk-contents-box { padding: 10px; width: fit-content !important; }"
-      )
-    )
-  )
+  do.call(bslib::navset_tab, c(list(id = paste0("main_tabs_", id)), tabs))
 }

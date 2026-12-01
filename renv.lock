@@ -1,6 +1,6 @@
 {
   "R": {
-    "Version": "4.5.3",
+    "Version": "4.6.2",
     "Repositories": [
       {
         "Name": "CRAN",
@@ -62,7 +62,8 @@
       "NeedsCompilation": "yes",
       "Author": "Brian Ripley [aut, cre, cph], Bill Venables [aut, cph], Douglas M. Bates [ctb], Kurt Hornik [trl] (partial port ca 1998), Albrecht Gebhardt [trl] (partial port ca 1998), David Firth [ctb] (support functions for polr)",
       "Maintainer": "Brian Ripley <Brian.Ripley@R-project.org>",
-      "Repository": "CRAN"
+      "Repository": "CRAN",
+      "Encoding": "UTF-8"
     },
     "R.cache": {
       "Package": "R.cache",
@@ -4184,19 +4185,19 @@
     },
     "shinyGovstyle": {
       "Package": "shinyGovstyle",
-      "Version": "0.2.0.9000",
+      "Version": "0.3.0.9000",
       "Source": "GitHub",
       "Title": "Custom Gov Style Inputs for Shiny",
       "Authors@R": "c( person(\"Ross\", \"Wyatt\", , \"ross.wyatt@justice.gov.uk\", role = \"aut\"), person(\"Cam\", \"Race\", , \"camrace8@gmail.com\", role = c(\"aut\", \"cre\")), person(\"Sarah\", \"Wong\", role = \"aut\"), person(\"Richard\", \"Bielby\", , \"richard.bielby@education.gov.uk\", role = \"ctb\"), person(\"Charlotte\", \"Foster\", , \"charlotte.foster@education.gov.uk\", role = \"ctb\"), person(\"Jeni\", \"Martin\", role = \"ctb\"), person(\"Andrew\", \"Baker\", , \"andrew.baker1@dhsc.gov.uk\", role = \"ctb\") )",
-      "Description": "Collection of 'shiny' application styling that are based on the GOV.UK Design System. See <https://design-system.service.gov.uk/components/> for details.",
+      "Description": "Provides 'shiny' components styled using the GOV.UK Design System. See <https://design-system.service.gov.uk/components/> for component guidance.",
       "License": "GPL (>= 3)",
-      "URL": "https://github.com/dfe-analytical-services/shinyGovstyle",
+      "URL": "https://github.com/dfe-analytical-services/shinyGovstyle, https://dfe-analytical-services.github.io/shinyGovstyle/",
       "BugReports": "https://github.com/dfe-analytical-services/shinyGovstyle/issues",
       "Depends": [
         "R (>= 4.1.0)"
       ],
       "Imports": [
-        "bslib",
+        "bslib (>= 0.9.0)",
         "htmltools",
         "jsonlite",
         "lifecycle",
@@ -4210,15 +4211,18 @@
         "writexl"
       ],
       "Suggests": [
+        "brand.yml",
         "knitr",
+        "nanonext (>= 1.8.0)",
+        "pkgdown (>= 2.1.1)",
         "rlang",
         "rmarkdown",
-        "shinytest2",
         "testthat"
       ],
       "VignetteBuilder": "knitr",
       "Config/testthat/edition": "3",
       "Encoding": "UTF-8",
+      "Language": "en-GB",
       "LazyData": "true",
       "Roxygen": "list(markdown = TRUE)",
       "Config/roxygen2/version": "8.1.0",
@@ -4226,11 +4230,10 @@
       "Maintainer": "Cam Race <camrace8@gmail.com>",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
-      "RemoteRepo": "shinyGovstyle",
       "RemoteUsername": "dfe-analytical-services",
-      "RemotePkgRef": "dfe-analytical-services/shinyGovstyle",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "65309fd05adb1db1f888093e5bf1f398c30e3648"
+      "RemoteRepo": "shinyGovstyle",
+      "RemoteRef": "main",
+      "RemoteSha": "ba540e8ea727718ff94ddf353db1b0945e1efcd5"
     },
     "shinyalert": {
       "Package": "shinyalert",
