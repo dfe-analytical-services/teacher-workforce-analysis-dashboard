@@ -71,10 +71,10 @@ ui <- function(input, output, session) {
 
     # Header ------------------------------------------------------------------
     shinyGovstyle::header(
-      org_name = "Department for Education"
+      org_name = "Department for Education",
+      service_name = site_title
     ),
     shinyGovstyle::service_navigation(
-      service_name = site_title,
       c(
         "Teacher demand and PGITT need" = "link_to_intro_pgitt_need",
         "Wider teacher supply metrics" = "link_to_wider_metrics",

@@ -82,6 +82,16 @@ server <- function(input, output, session) {
     google_analytics_key = google_analytics_key
   )
 
+  # Close the banner as soon as a choice is made. dfeshiny only hides it once
+  # the cookie has been read back, and its own click handlers target the wrong
+  # (un-namespaced) id, so the banner stays open where cookies aren't stored,
+  # such as the Positron Viewer
+  observeEvent(
+    c(input$`cookies_banner-cookies_accept`, input$`cookies_banner-cookies_reject`),
+    shinyjs::hide("cookies_banner-cookies_main", asis = TRUE),
+    ignoreInit = TRUE
+  )
+
   dfeshiny::cookies_panel_server(
     input_cookies = shiny::reactive(input$cookies),
     google_analytics_key = google_analytics_key
