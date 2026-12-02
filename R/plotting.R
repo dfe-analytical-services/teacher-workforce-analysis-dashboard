@@ -78,7 +78,8 @@ plot_pupil_teacher_timeseries <- function(
   pupils_axis_name <- paste(phase, "pupil numbers (FTE)")
   teachers_axis_name <- paste(phase, "teacher numbers (FTE)")
 
-  last_census_year <- 2024
+  # Last census year is the final non-projected year in the data
+  last_census_year <- max(df$start_year[df$projection != "Yes"], na.rm = TRUE)
 
   # Axis-lock settings
   use_axis_lock <- !is.null(axis_lock)
@@ -477,12 +478,13 @@ plot_pgitt_need_timeseries <- function(df) {
 
 plot_drivers_waterfall <- function(df_raw) {
   # Labels used to identify the first and last bars in the waterfall chart
-  start_label <- "2025/26 PGITT need"
-  end_label <- "2026/27 PGITT need"
+  need_labels <- drivers_need_labels(df_raw$driver)
+  start_label <- need_labels[["previous"]]
+  end_label <- need_labels[["current"]]
 
   # Definitions for each driver (shown inside tooltip)
   defs <- c(
-    "2025/26 PGITT need" = "Last year’s PGITT trainee need.",
+    "Last year’s PGITT trainee need.",
     "Demand growth YOY" = "Change in teacher demand growth driven by pupil projections. Orange = lower demand growth; Green = higher demand growth.",
     "Leavers" = "Teachers leaving the sector between years. Fewer forecasted leavers this year means fewer PGITT trainees needed to replace them, i.e. lower PGITT trainee need. Orange = fewer leavers; Green = more leavers.",
     "Working hour losses" = "Reduction in working hours for individual teachers between years. Fewer forecasted working hour losses means fewer PGITT trainees needed to replace them, i.e. lower PGITT trainee need.  Orange = fewer hours lost; Green = more hours lost.",
@@ -491,8 +493,9 @@ plot_drivers_waterfall <- function(df_raw) {
     "NQEs from other sources" = "Newly qualified entrants not from PGITT (e.g., UGITT, AO, devolved nations, overseas recognition). Orange = more expected; Green = fewer expected.",
     "ITT-NQE conversion rate" = "Adjustment accounting for trainees not completing ITT, not entering employment post-ITT, and NQEs that are not employed full-time. Orange = more favourable conversion; Green = less favourable conversion.",
     "Under-supply adjustment" = "Adjustment countering estimated undersupply where relevant resulting from previous two ITT cycles.  Orange = smaller adjustment. Green = larger adjustment. No bar = no adjustment needed.",
-    "2026/27 PGITT need" = "This year’s PGITT trainee need."
+    "This year’s PGITT trainee need."
   )
+  names(defs)[c(1, length(defs))] <- c(start_label, end_label)
 
   # Data preparation
   df <- df_raw %>%
@@ -568,7 +571,10 @@ plot_drivers_waterfall <- function(df_raw) {
   plot_title <- paste0(
     "Drivers of change in ",
     title_prefix,
-    " PGITT need: 2026/27 vs 2025/26"
+    " PGITT need: ",
+    sub(" PGITT need$", "", end_label),
+    " vs ",
+    sub(" PGITT need$", "", start_label)
   )
 
   # Build the interactive waterfall chart
@@ -674,14 +680,26 @@ plot_flow_trajectories <- function(df) {
     "Under 55 leaver rate"
   )
 
-  # Define per-row last census year based on publication year
+  # Publication years being compared (e.g. 2025 and 2026), oldest first
+  pub_years <- sort(unique(as.character(df$publication_year)))
+
+  # Define per-row last census year as the final historic year
+  # within each publication
   df <- df %>%
+    dplyr::group_by(publication_year) %>%
     dplyr::mutate(
-      last_census_year_row = dplyr::case_when(
-        publication_year == 2025 ~ 2023L,
-        publication_year == 2026 ~ 2024L
+      last_census_year_row = max(
+        start_year[historic_or_trajectory == "Historic"],
+        na.rm = TRUE
       )
-    )
+    ) %>%
+    dplyr::ungroup()
+
+  last_census_by_pub <- df %>%
+    dplyr::distinct(publication_year, last_census_year_row) %>%
+    {
+      stats::setNames(.$last_census_year_row, as.character(.$publication_year))
+    }
 
   # Build labels and tooltips for interactivity
   # It does not affect the plot data,
@@ -721,24 +739,24 @@ plot_flow_trajectories <- function(df) {
       # on the same line, with the flow type's first letter lowercased
       phase_or_subject = dplyr::if_else(phase == "Primary", phase, subject),
       type_lower = paste0(tolower(substr(type, 1, 1)), substr(type, 2, nchar(type))),
-      tooltip = paste(
-        academic_year,
-        paste(phase_or_subject, type_lower),
-        paste0(
-          "2025 publication value",
-          ifelse(start_year > 2023, " (trajectory)", ""),
-          ": ",
-          pub_2025
-        ),
-        paste0(
-          "2026 publication value",
-          ifelse(start_year > 2024, " (trajectory)", ""),
-          ": ",
-          pub_2026
-        ),
-        sep = "\n"
-      )
-    ) %>%
+      tooltip = paste(academic_year, paste(phase_or_subject, type_lower), sep = "\n")
+    )
+
+  # One tooltip line per publication, flagging values after that
+  # publication's last census year as trajectories
+  for (yr in pub_years) {
+    tooltip_df$tooltip <- paste0(
+      tooltip_df$tooltip,
+      "\n",
+      yr,
+      " publication value",
+      ifelse(tooltip_df$start_year > last_census_by_pub[[yr]], " (trajectory)", ""),
+      ": ",
+      tooltip_df[[paste0("pub_", yr)]]
+    )
+  }
+
+  tooltip_df <- tooltip_df %>%
     dplyr::select(
       academic_year,
       phase,
@@ -902,13 +920,14 @@ plot_flow_trajectories <- function(df) {
     ) +
     scale_colour_manual(
       name = "",
-      values = c(
-        "2026" = "#12436D",
-        "2025" = "#F46A25"
+      # Latest publication in dark blue, previous in orange
+      values = stats::setNames(
+        c("#12436D", "#F46A25")[seq_along(pub_years)],
+        rev(pub_years)
       ),
-      labels = c(
-        "2026" = "2026 publication data (dotted line = trajectory)",
-        "2025" = "2025 publication data (dotted line = trajectory)"
+      labels = stats::setNames(
+        paste0(rev(pub_years), " publication data (dotted line = trajectory)"),
+        rev(pub_years)
       )
     ) +
     guides(

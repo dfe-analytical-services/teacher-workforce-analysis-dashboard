@@ -6,10 +6,33 @@
 # --------------------------------------------------------------------------------------
 
 # --------------------------------------------------------------------------------------
-# Calculate change in pupil and teacher numbers between 2024/25 and 2027/28
+# Date and academic year formatting
 # --------------------------------------------------------------------------------------
 
-# Filters the input dataset to 2024 and 2027, orders by year, and
+# Academic year label from a start year, e.g. 2026 -> "2026/27".
+# Use sep = "-" for the URL/file name style, e.g. "2026-27".
+academic_year_label <- function(start_year, sep = "/") {
+  start_year <- as.integer(start_year)
+  paste0(start_year, sep, sprintf("%02d", (start_year + 1L) %% 100L))
+}
+
+# Convert a "yyyy-mm-dd" date to the d/m/yyyy format used in the dashboard,
+# e.g. "2026-04-23" -> "23/4/2026"
+format_dashboard_date <- function(date) {
+  date <- as.Date(date)
+  paste(
+    as.integer(format(date, "%d")),
+    as.integer(format(date, "%m")),
+    format(date, "%Y"),
+    sep = "/"
+  )
+}
+
+# --------------------------------------------------------------------------------------
+# Calculate change in pupil and teacher numbers between two start years
+# --------------------------------------------------------------------------------------
+
+# Filters the input dataset to from_year and to_year, orders by year, and
 # calculates absolute and percentage changes in pupil and teacher numbers.
 #
 # param: df A data frame containing pupil and teacher numbers by start year.
@@ -19,6 +42,8 @@
 #   - teacher_numbers
 #   - phase (e.g. "Primary"/"Secondary"), carried through unchanged so
 #     downstream summary text can reference it.
+# param: from_year Start year to compare from (e.g. the last census year)
+# param: to_year Start year to compare to (e.g. the final projection year)
 #
 # return: A data frame with additional columns:
 #   - pupil_diff
@@ -27,13 +52,13 @@
 #   - teacher_pct
 #
 # example:
-# calc_pt_change_24_to_27(df)
+# calc_pt_change(df, from_year = 2024, to_year = 2027)
 # --------------------------------------------------------------------------------------
 
-calc_pt_change_24_to_27 <- function(df) {
-  # Error if 2024 or 2027 data is missing
+calc_pt_change <- function(df, from_year, to_year) {
+  # Error if either comparison year is missing
 
-  required_years <- c(2024, 2027)
+  required_years <- c(from_year, to_year)
   years_present <- sort(unique(df$start_year))
 
   if (!all(required_years %in% years_present)) {
@@ -42,14 +67,14 @@ calc_pt_change_24_to_27 <- function(df) {
     stop(
       "Missing required start_year(s): ",
       paste(missing_years, collapse = ", "),
-      ". Data for both 2024 and 2027 is required.",
+      ". Data for both ", from_year, " and ", to_year, " is required.",
       call. = FALSE
     )
   }
 
   df %>%
     # Keep only start years of interest
-    dplyr::filter(start_year %in% c(2024, 2027)) %>%
+    dplyr::filter(start_year %in% required_years) %>%
     # Ensure correct ordering for lag calculations
     dplyr::arrange(start_year) %>%
     # Calculate absolute and percentage changes
@@ -62,14 +87,14 @@ calc_pt_change_24_to_27 <- function(df) {
 }
 
 # --------------------------------------------------------------------------------------
-# Build summary text for change in pupil and teacher numbers between 2024/25 and 2027/28
+# Build summary text for change in pupil and teacher numbers between two years
 # --------------------------------------------------------------------------------------
 
-# Takes a data frame of changes (as produced by `calc_pt_change_24_to_27`)
+# Takes a data frame of changes (as produced by `calc_pt_change`)
 # and returns a human-readable summary sentence describing projected
-# changes between 2024/25 and 2027/28.
+# changes between the earlier and later start year in the data.
 #
-# param: df_change A data frame containing change metrics for 2024 and 2027.
+# param: df_change A data frame containing change metrics for two start years.
 #   Must include a `phase` column (e.g. "Primary"/"Secondary"), which is
 #   used to describe the pupils as "primary pupils" or "secondary pupils"
 #   in the summary sentence.
@@ -81,8 +106,11 @@ calc_pt_change_24_to_27 <- function(df) {
 # --------------------------------------------------------------------------------------
 
 build_pupil_teacher_summary <- function(df_change) {
-  # Extract the 2027 row (where differences are defined)
-  df_27 <- df_change[df_change$start_year == 2027, ]
+  from_year <- min(df_change$start_year)
+  to_year <- max(df_change$start_year)
+
+  # Extract the later row (where differences are defined)
+  df_27 <- df_change[df_change$start_year == to_year, ]
 
   # Determine directional wording for changes
   pupil_dir <- if (df_27$pupil_diff > 0) "more" else "fewer"
@@ -115,7 +143,8 @@ build_pupil_teacher_summary <- function(df_change) {
       dfeR::round_five_up(df_27$teacher_pct, dp = 1)
     ),
     ") ",
-    "in 2027/28 compared to 2024/25."
+    "in ", academic_year_label(to_year),
+    " compared to ", academic_year_label(from_year), "."
   )
 }
 
@@ -188,6 +217,7 @@ build_pgitt_need_ts_title <- function(df) {
 # --------------------------------------------------------------------------------------
 
 build_drivers_table_title <- function(df) {
+  need_years <- sub(" PGITT need$", "", drivers_need_labels(df$driver))
   phase_val <- unique(df$phase)[1]
   subject_val <- unique(df$subject)[1]
 
@@ -200,8 +230,42 @@ build_drivers_table_title <- function(df) {
 
   paste0(
     title_prefix,
-    " PGITT trainee need: 2026/27 vs 2025/26"
+    " PGITT trainee need: ",
+    need_years[["current"]],
+    " vs ",
+    need_years[["previous"]]
   )
+}
+
+# --------------------------------------------------------------------------------------
+# Identify the previous and current PGITT need rows in the drivers analysis
+# --------------------------------------------------------------------------------------
+#
+# The drivers data has one row for last year's and one for this year's PGITT
+# need, labelled e.g. "2025/26 PGITT need" and "2026/27 PGITT need". Deriving
+# them from the data means the labels don't need updating each publication.
+#
+# param: drivers A character vector of driver names
+#
+# return: A named character vector with elements "previous" and "current"
+# --------------------------------------------------------------------------------------
+
+drivers_need_labels <- function(drivers) {
+  labels <- sort(unique(grep(
+    "^\\d{4}/\\d{2} PGITT need$",
+    as.character(drivers),
+    value = TRUE
+  )))
+
+  if (length(labels) != 2) {
+    stop(
+      "Expected exactly two 'yyyy/yy PGITT need' drivers, found: ",
+      paste(labels, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  c(previous = labels[1], current = labels[2])
 }
 
 # --------------------------------------------------------------------------------------

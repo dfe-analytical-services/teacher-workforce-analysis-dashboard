@@ -122,20 +122,20 @@ server <- function(input, output, session) {
       ~`Data last updated`,
       "Teacher demand trajectories",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of 2026-27 postgraduate initial teacher training (PGITT) trainee need and related data’",
-      "23/4/2026",
+      paste0("Supporting information data file ‘Calculation of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate initial teacher training (PGITT) trainee need and related data’"),
+      twm_data_updated,
       "PGITT trainee need time series",
       parent_pub_link,
       "Featured table ‘PGITT trainee need time series by phase and subject’",
-      "23/4/2026",
+      twm_data_updated,
       "Drivers of change in PGITT trainee need",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of drivers of 2026-27 postgraduate ITT trainee need’",
-      "23/4/2026",
+      paste0("Supporting information data file ‘Calculation of drivers of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate ITT trainee need’"),
+      twm_data_updated,
       "Flow trajectories",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of 2026-27 postgraduate initial teacher training (PGITT) trainee need and related data’ from this year’s publication (includes data from last year’s publication).",
-      "23/4/2026",
+      paste0("Supporting information data file ‘Calculation of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate initial teacher training (PGITT) trainee need and related data’ from this year’s publication (includes data from last year’s publication)."),
+      twm_data_updated,
       "Sufficiency metrics",
       swc_link,
       "Teacher vacancy rate, qualified teacher entrant rate, qualified teacher leaver rate and pupil to teacher ratio charts",
@@ -360,7 +360,7 @@ server <- function(input, output, session) {
         "twm_pupil_teacher_numbers_",
         phase_clean,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
       extension <- if (input$file_type_pupil_teacher == "CSV (Up to 1 MB)") {
         ".csv"
@@ -389,7 +389,7 @@ server <- function(input, output, session) {
           ggplot2::ggsave(
             filename = tempfile(paste0(
               "twm_pupil_teacher_numbers_",
-              "2026-04-23",
+              twm_data_date,
               ".jpeg"
             )),
             plot = download_chart_pupil_teacher_data(),
@@ -405,24 +405,27 @@ server <- function(input, output, session) {
   )
 
   ## Section for pupil/teacher number blue summary box
-  ## See helper functions script for calc_pt_change_24_to_27() + build_pupil_teacher_summary() functions
+  ## See helper functions script for calc_pt_change() + build_pupil_teacher_summary() functions
 
-  # Reactive: Calculate pupil and teacher changes between 2024/25 and 2027/28
+  # Reactive: Calculate pupil and teacher changes between the last census
+  # year and the final projection year (set in global.R)
 
-  pt_change_24_to_27 <- reactive({
+  pt_change <- reactive({
     # Ensure filtered pupil/teacher data is available before proceeding
     req(pt_data_filtered())
 
-    # Apply helper function to calculate absolute and percentage changes
-    # between 2023/24 and 2027/28
-    calc_pt_change_24_to_27(pt_data_filtered())
+    calc_pt_change(
+      pt_data_filtered(),
+      from_year = pt_last_census_year,
+      to_year = pt_final_projection_year
+    )
   })
 
   # Reactive: Build summary text describing projected changes
 
   pupil_teacher_summary <- reactive({
     # Generate a human-readable summary sentence based on the calculated changes
-    build_pupil_teacher_summary(pt_change_24_to_27())
+    build_pupil_teacher_summary(pt_change())
   })
 
   # Output: Render pupil and teacher summary text in the UI
@@ -619,7 +622,7 @@ server <- function(input, output, session) {
         "twm_pgitt_need_timeseries_",
         filter_select,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
 
       # Keep mapping identical to earlier block for consistency
@@ -652,7 +655,7 @@ server <- function(input, output, session) {
         # JPEG: save static ggplot.
         tmp_file <- tempfile(paste0(
           "twm_pgitt_need_timeseries_",
-          "2026-04-23",
+          twm_data_date,
           ".jpeg"
         ))
         ggplot2::ggsave(
@@ -785,8 +788,8 @@ server <- function(input, output, session) {
       dplyr::filter(
         driver %in%
           (c(
-            "2025/26 PGITT need",
-            "2026/27 PGITT need",
+            drivers_need[["previous"]],
+            drivers_need[["current"]],
             "Overall difference"
           ))
       ) %>%
@@ -805,8 +808,8 @@ server <- function(input, output, session) {
       searchable = FALSE,
       filterable = FALSE,
       right_col = c(
-        "2025/26 PGITT need",
-        "2026/27 PGITT need",
+        drivers_need[["previous"]],
+        drivers_need[["current"]],
         "Overall difference"
       ),
       highlight = TRUE,
@@ -826,8 +829,8 @@ server <- function(input, output, session) {
       dplyr::filter(
         !driver %in%
           c(
-            "2025/26 PGITT need",
-            "2026/27 PGITT need",
+            drivers_need[["previous"]],
+            drivers_need[["current"]],
             "Overall difference"
           )
       ) %>%
@@ -861,13 +864,11 @@ server <- function(input, output, session) {
     df <- drivers_filtered() %>%
       dplyr::mutate(
         driver = dplyr::recode(
-          driver,
-          "2025/26 PGITT need" = "2025/26 PGITT trainee need",
+          sub(" PGITT need$", " PGITT trainee need", driver),
           "Demand growth YOY" = "Demand growth year-on-year",
           "NTSF" = "New to state-funded sector entrants",
           "NQEs from other sources" = "Newly qualified entrants from other sources",
-          "ITT-NQE conversion rate" = "Initial teacher training - newly qualified entrant conversion rate",
-          "2026/27 PGITT need" = "2026/27 PGITT trainee need"
+          "ITT-NQE conversion rate" = "Initial teacher training - newly qualified entrant conversion rate"
         )
       ) %>%
       dplyr::rename_with(~ tools::toTitleCase(.x)) %>%
@@ -912,7 +913,7 @@ server <- function(input, output, session) {
         TRUE ~ subject_lower
       )
 
-      file_name <- paste0("twm_drivers_", filter_select, "_", "2026-04-23")
+      file_name <- paste0("twm_drivers_", filter_select, "_", twm_data_date)
 
       extension <- if (input$file_type_drivers == "CSV (Up to 1 MB)") {
         ".csv"
@@ -936,7 +937,7 @@ server <- function(input, output, session) {
         )
       } else {
         # JPEG: save static ggplot
-        tmp_file <- tempfile(paste0("twm_drivers_", "2026-04-23", ".jpeg"))
+        tmp_file <- tempfile(paste0("twm_drivers_", twm_data_date, ".jpeg"))
         ggplot2::ggsave(
           filename = tmp_file,
           plot = download_drivers_waterfall_plot(),
@@ -1079,7 +1080,7 @@ server <- function(input, output, session) {
 
   output$table_flow_trajectories <- renderGovReactable({
     df <- flow_filtered() %>%
-      filter(publication_year == 2026) %>%
+      filter(publication_year == flow_latest_publication_year) %>%
       dplyr::mutate(
         Type = dplyr::case_when(
           type == "Newly qualified entrants" ~ "NQEs",
@@ -1136,7 +1137,7 @@ server <- function(input, output, session) {
 
   download_table_flow_trajectories <- reactive({
     df <- flow_filtered() %>%
-      dplyr::filter(publication_year == 2026) %>%
+      dplyr::filter(publication_year == flow_latest_publication_year) %>%
       dplyr::select(
         Phase = phase,
         Subject = subject,
@@ -1213,7 +1214,7 @@ server <- function(input, output, session) {
         "_",
         flow_type_lower,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
 
       extension <- if (input$file_type_flows == "CSV (Up to 1 MB)") {
@@ -1245,7 +1246,7 @@ server <- function(input, output, session) {
         # JPEG: save static ggplot.
         tmp_file <- tempfile(paste0(
           "twm_flow_trajectories_",
-          "2026-04-23",
+          twm_data_date,
           ".jpeg"
         ))
         ggplot2::ggsave(

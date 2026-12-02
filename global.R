@@ -82,9 +82,24 @@ site_title <- "Teacher workforce analysis dashboard (England)"
 # Name of source publication
 parent_pub_name <- "Teacher demand and postgraduate trainee need"
 
+# Date the Teacher demand and PGITT need data files were produced (matches the
+# file names in data/). Used in file paths, download file names and the
+# 'Data last updated' text. Update this when new data files are added.
+twm_data_date <- "2026-04-23"
+
+# Same date in the d/m/yyyy format used elsewhere in the dashboard
+twm_data_updated <- format_dashboard_date(twm_data_date)
+
+# Academic year (start year) that this year's PGITT trainee need is for.
+# Set here rather than derived from the data because the publication URL
+# below needs it before the data is read.
+pgitt_need_year <- 2026L
+
 # Link to source publication
-parent_publication <-
-  "https://explore-education-statistics.service.gov.uk/find-statistics/teacher-demand-and-postgraduate-trainee-need/2026-27"
+parent_publication <- paste0(
+  "https://explore-education-statistics.service.gov.uk/find-statistics/teacher-demand-and-postgraduate-trainee-need/",
+  academic_year_label(pgitt_need_year, sep = "-")
+)
 
 # Links to the data sources used in the Wider teacher supply metrics section
 swc_publication_url <-
@@ -132,6 +147,13 @@ pupil_teacher_numbers <- read_pupil_teacher_numbers()
 
 choices_pupil_teacher_phase <- sort(unique(pupil_teacher_numbers$phase))
 
+# Years compared in the pupil/teacher summary box: the last census
+# (non-projected) year and the final projection year
+pt_last_census_year <- max(
+  pupil_teacher_numbers$start_year[pupil_teacher_numbers$projection != "Yes"]
+)
+pt_final_projection_year <- max(pupil_teacher_numbers$start_year)
+
 # Add data for PGITT trainee need ---------------------------------------------------
 
 pgitt_need_timeseries <- read_pgitt_need_timeseries()
@@ -152,6 +174,19 @@ choices_pgitt_need_subject <- c(
   sort(setdiff(unique(pgitt_need_timeseries$subject), "Total"))
 )
 
+# Academic year range covered by the PGITT trainee need time series
+pgitt_need_year_range <- academic_year_label(
+  range(pgitt_need_timeseries$start_year)
+)
+
+if (max(pgitt_need_timeseries$start_year) != pgitt_need_year) {
+  warning(
+    "pgitt_need_year (", pgitt_need_year, ") does not match the latest year in ",
+    "the PGITT trainee need data (", max(pgitt_need_timeseries$start_year), ").",
+    call. = FALSE
+  )
+}
+
 # Add data for drivers ----------------------------------------------------------
 
 drivers_data <- read_drivers_data()
@@ -169,19 +204,26 @@ choices_drivers_subject <- c(
   sort(setdiff(unique(drivers_data$subject), "Total"))
 )
 
+# Labels for last year's and this year's PGITT need rows in the drivers data
+# (e.g. "2025/26 PGITT need" and "2026/27 PGITT need")
+drivers_need <- drivers_need_labels(drivers_data$driver)
+
 # Add data for flow trajectories  ---------------------------------------------------
 
-# Read in 2025 publication data
+# Read in previous publication data
 
 flow_data_2025_publication <- read_flows_2025_publication_data()
 
-# Read in 2026 publication data
+# Read in latest publication data
 
 flow_data_2026_publication <- read_flows_2026_publication_data()
 
 # Final dataset
 
 flow_data <- bind_rows(flow_data_2025_publication, flow_data_2026_publication)
+
+# Latest publication year, used to filter tables and downloads to the latest data
+flow_latest_publication_year <- max(flow_data$publication_year)
 
 # Choices for the school phase filter on the Flow trajectories tab
 # Sort phase alphabetically so Primary is listed first
@@ -227,12 +269,7 @@ names(choices_flow_type) <- flow_type_labels
 swc_data_date <- "2026-11-02"
 
 # Same date in the d/m/yyyy format used elsewhere in the dashboard
-swc_data_updated <- paste(
-  as.integer(format(as.Date(swc_data_date), "%d")),
-  as.integer(format(as.Date(swc_data_date), "%m")),
-  format(as.Date(swc_data_date), "%Y"),
-  sep = "/"
-)
+swc_data_updated <- format_dashboard_date(swc_data_date)
 
 swc_vacancies <- read_swc_vacancies()
 
@@ -317,12 +354,7 @@ choices_subject_breakdown <- choices_subject_breakdown_by_measure[[1]]
 # Date the ITT data files were produced (matches the file names in data/)
 itt_data_date <- "2026-11-02"
 
-itt_data_updated <- paste(
-  as.integer(format(as.Date(itt_data_date), "%d")),
-  as.integer(format(as.Date(itt_data_date), "%m")),
-  format(as.Date(itt_data_date), "%Y"),
-  sep = "/"
-)
+itt_data_updated <- format_dashboard_date(itt_data_date)
 
 itt_trainees <- read_itt_trainees()
 

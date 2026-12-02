@@ -16,7 +16,7 @@
 # Pupil and teacher numbers data ----------------------------------------------
 
 read_pupil_teacher_numbers <- function(
-  file = "data/1_pupil_teacher_numbers_2026-04-23.parquet"
+  file = paste0("data/1_pupil_teacher_numbers_", twm_data_date, ".parquet")
 ) {
   df <- read_parquet(file) %>%
     # convert column names to snake_case
@@ -102,7 +102,7 @@ read_pupil_teacher_numbers <- function(
 # PGITT need time series data --------------------------------------------------
 
 read_pgitt_need_timeseries <- function(
-  file = "data/2_pgitt_need_timeseries_2026-04-23.parquet"
+  file = paste0("data/2_pgitt_need_timeseries_", twm_data_date, ".parquet")
 ) {
   df <- read_parquet(file) %>%
     # convert column names to snake_case
@@ -184,7 +184,7 @@ read_pgitt_need_timeseries <- function(
 # Drivers analysis data -----------------------------------------------------------
 
 read_drivers_data <- function(
-  file = "data/3_drivers_analysis_2026-04-23.parquet"
+  file = paste0("data/3_drivers_analysis_", twm_data_date, ".parquet")
 ) {
   df <- read_parquet(file) %>%
     # convert column names to snake_case
@@ -328,7 +328,7 @@ read_flows_publication_data <- function(file, publication_year) {
 # Read 2025 publication flow trajectory dataset
 
 read_flows_2025_publication_data <- function(
-  file = "data/4_flow_trajectories_2025_publication_2026-04-23.parquet"
+  file = paste0("data/4_flow_trajectories_2025_publication_", twm_data_date, ".parquet")
 ) {
   read_flows_publication_data(
     file = file,
@@ -339,7 +339,7 @@ read_flows_2025_publication_data <- function(
 # Read 2026 publication flow trajectory dataset
 
 read_flows_2026_publication_data <- function(
-  file = "data/5_flow_trajectories_2026_publication_2026-04-23.parquet"
+  file = paste0("data/5_flow_trajectories_2026_publication_", twm_data_date, ".parquet")
 ) {
   read_flows_publication_data(
     file = file,
@@ -575,7 +575,7 @@ read_swc_measure_data <- function(
 # Vacancy rates are small so are kept to 4 dp (0.01 percentage points)
 
 read_swc_vacancies <- function(
-  file = "data/6_swc_vacancies_2026-11-02.parquet"
+  file = paste0("data/6_swc_vacancies_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -591,7 +591,7 @@ read_swc_vacancies <- function(
 # Read SWC qualified teacher entrant rate dataset
 
 read_swc_entrants <- function(
-  file = "data/7_swc_entrants_2026-11-02.parquet"
+  file = paste0("data/7_swc_entrants_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -610,7 +610,7 @@ read_swc_entrants <- function(
 # Read SWC qualified teacher leaver rate dataset
 
 read_swc_leavers <- function(
-  file = "data/8_swc_leavers_2026-11-02.parquet"
+  file = paste0("data/8_swc_leavers_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -624,7 +624,7 @@ read_swc_leavers <- function(
 # Ratios are pupils per teacher, kept to 1 dp as in the source
 
 read_swc_ptr_qualified <- function(
-  file = "data/9_swc_ptr_qualified_2026-11-02.parquet"
+  file = paste0("data/9_swc_ptr_qualified_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -641,7 +641,7 @@ read_swc_ptr_qualified <- function(
 # Read SWC pupil to teacher ratio dataset (qualified and unqualified teachers)
 
 read_swc_ptr_all <- function(
-  file = "data/10_swc_ptr_all_2026-11-02.parquet"
+  file = paste0("data/10_swc_ptr_all_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -660,7 +660,7 @@ read_swc_ptr_all <- function(
 # have no value for longer periods because that time has not yet passed.
 
 read_swc_in_service <- function(
-  file = "data/11_swc_in_service_2026-11-02.parquet"
+  file = paste0("data/11_swc_in_service_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -678,7 +678,7 @@ read_swc_in_service <- function(
 # Read SWC percentage of teachers with qualified teacher status (QTS) dataset
 
 read_swc_qts <- function(
-  file = "data/12_swc_qts_2026-11-02.parquet"
+  file = paste0("data/12_swc_qts_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -695,7 +695,7 @@ read_swc_qts <- function(
 # Values are counts of teachers, so kept to 0 dp
 
 read_swc_occasional <- function(
-  file = "data/13_swc_occasional_teachers_2026-11-02.parquet"
+  file = paste0("data/13_swc_occasional_teachers_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -720,8 +720,8 @@ read_swc_occasional <- function(
 
 read_swc_specialism <- function(
   files = c(
-    "data/14_swc_specialism_a_2026-11-02.parquet",
-    "data/15_swc_specialism_b_2026-11-02.parquet"
+    paste0("data/14_swc_specialism_a_", swc_data_date, ".parquet"),
+    paste0("data/15_swc_specialism_b_", swc_data_date, ".parquet")
   )
 ) {
   df <- files %>%
@@ -877,7 +877,7 @@ read_swc_subject_long <- function(
 # Hours taught in the School Workforce Census week, kept as whole hours
 
 read_swc_teaching_hours <- function(
-  file = "data/19_swc_teaching_hours_2026-11-02.parquet"
+  file = paste0("data/19_swc_teaching_hours_", swc_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,
@@ -891,7 +891,7 @@ read_swc_teaching_hours <- function(
 # Values are published to 2 dp, and some subjects are small (below 0.1)
 
 read_swc_teachers_per_1000 <- function(
-  file = "data/20_swc_teachers_per_1000_pupils_2026-11-02.parquet"
+  file = paste0("data/20_swc_teachers_per_1000_pupils_", swc_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,
@@ -911,7 +911,7 @@ read_swc_teachers_per_1000 <- function(
 # Values are counts of trainees, so kept to 0 dp
 
 read_itt_trainees <- function(
-  file = "data/16_itt_census_trainees_2026-11-02.parquet"
+  file = paste0("data/16_itt_census_trainees_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -928,7 +928,7 @@ read_itt_trainees <- function(
 # rather than data, so is dropped (the chart draws its own 100% line).
 
 read_itt_need_met <- function(
-  file = "data/17_itt_census_need_met_2026-11-02.parquet"
+  file = paste0("data/17_itt_census_need_met_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -945,7 +945,7 @@ read_itt_need_met <- function(
 # and were teaching in a state-funded school
 
 read_itt_qts_teaching <- function(
-  file = "data/18_itt_performance_profiles_qts_teaching_2026-11-02.parquet"
+  file = paste0("data/18_itt_performance_profiles_qts_teaching_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,

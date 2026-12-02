@@ -61,13 +61,13 @@ twm_tab_panel <- function() {
                   tags$li(
                     gov_text(
                       actionLink("link_to_pgitt_need_ts", "PGITT trainee need time series"),
-                      " shows PGITT trainee need by phase and secondary subject from 2021/22 to 2026/27."
+                      " shows PGITT trainee need by phase and secondary subject from ", pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], "."
                     )
                   ),
                   tags$li(
                     gov_text(
                       actionLink("link_to_drivers_change_1", "Drivers of change in PGITT trainee need"),
-                      " compares the 2025/26 and 2026/27 PGITT trainee need and the estimated drivers ",
+                      " compares the ", sub(" PGITT need$", "", drivers_need[["previous"]]), " and ", sub(" PGITT need$", "", drivers_need[["current"]]), " PGITT trainee need and the estimated drivers ",
                       "behind these changes."
                     )
                   ),
@@ -101,7 +101,7 @@ twm_tab_panel <- function() {
                   actionLink("link_to_user_guide_intro", "user guide"),
                   " for details of data sources."
                 ),
-                gov_text("Data last updated: 23/4/2026"),
+                gov_text(paste("Data last updated:", twm_data_updated)),
 
                 # Disclaimers text box
                 heading_text("Disclaimers and caveats", level = 3, size = "s"),
@@ -538,7 +538,7 @@ twm_tab_panel <- function() {
                 ),
                 gov_text(
                   "PGITT trainee need by phase and secondary subject, and how this has changed over time from ",
-                  "2021/22 to 2026/27, as estimated by the teacher workforce model."
+                  pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], ", as estimated by the teacher workforce model."
                 ),
                 bslib::layout_columns(
                   col_widths = bslib::breakpoints(md = c(12, 12), lg = c(8, 4)),
@@ -679,7 +679,7 @@ twm_tab_panel <- function() {
                   level = 2, size = "m"
                 ),
                 gov_text(
-                  "Comparison of the 2025/26 and 2026/27 PGITT trainee need and the ",
+                  "Comparison of the ", sub(" PGITT need$", "", drivers_need[["previous"]]), " and ", sub(" PGITT need$", "", drivers_need[["current"]]), " PGITT trainee need and the ",
                   "estimated drivers behind these changes."
                 ),
                 bslib::layout_columns(
@@ -944,9 +944,12 @@ twm_tab_panel <- function() {
                         caption_size = "s", heading_level = 3L
                       ),
                       gov_text(
-                        tags$small("This table shows the latest data which relates to the April 2026 publication.
-                             This was the latest data availability at this point in time but this data may differ
-                               to the latest School Workforce Census data.")
+                        tags$small(paste0(
+                          "This table shows the latest data which relates to the ",
+                          format(as.Date(twm_data_date), "%B %Y"),
+                          " publication. This was the latest data availability at this point in time ",
+                          "but this data may differ to the latest School Workforce Census data."
+                        ))
                       )
                     ),
 
