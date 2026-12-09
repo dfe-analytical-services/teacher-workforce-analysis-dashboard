@@ -5556,7 +5556,7 @@
       "checksum": "dc21cf953d2a2a5bc3e773a6424aca5a"
     },
     ".Rprofile": {
-      "checksum": "6688c387ed19ac7efb05fa79b53113fc"
+      "checksum": "24ed2c059120d5cebbfa7c33a102b090"
     },
     "data/1_pupil_teacher_numbers_2026-04-23.parquet": {
       "checksum": "51d8854903af6eaf58412f152dce9614"
@@ -5610,7 +5610,7 @@
       "checksum": "30d899366b7819b6d684dde85f2bc8c6"
     },
     "renv.lock": {
-      "checksum": "daa9590a166c4877f4b0d83c943e35d2"
+      "checksum": "b018fd347f8d371a086397be3a039675"
     },
     "server.R": {
       "checksum": "f5e6052672e87b09cc10552aafe5be48"
@@ -5784,7 +5784,7 @@
       "checksum": "95483a94eab1d9ad8cfabb586e9e6dcd"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-019_.new.png": {
-      "checksum": "98ae670f6552efd7fb24508b69bcdfe2"
+      "checksum": "cee1f11c3bbd5d6dd7babd4c56caff1d"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-019_.png": {
       "checksum": "c8a21f8f44c8ab415e04e57a0a51da50"
