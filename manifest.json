@@ -950,14 +950,16 @@
         "Packaged": "2026-04-08 18:14:45 UTC; gaborcsardi",
         "Author": "Gábor Csárdi [aut, cre],\n  Hadley Wickham [ctb],\n  Kirill Müller [ctb],\n  Salim Brüggemann [ctb] (ORCID: <https://orcid.org/0000-0002-5329-5987>),\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
         "Maintainer": "Gábor Csárdi <gabor@posit.co>",
-        "Repository": "CRAN",
+        "Repository": "RSPM",
         "Date/Publication": "2026-04-09 09:50:18 UTC",
-        "Built": "R 4.5.3; x86_64-w64-mingw32; 2026-04-14 01:27:54 UTC; windows",
+        "Built": "R 4.5.0; x86_64-w64-mingw32; 2026-04-10 04:44:32 UTC; windows",
         "Archs": "x64",
         "RemoteType": "standard",
-        "RemotePkgRef": "cli",
         "RemoteRef": "cli",
-        "RemoteRepos": "https://cran.rstudio.com",
+        "RemotePkgRef": "cli",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/latest",
+        "RemoteReposName": "CRAN",
+        "RemotePkgPlatform": "x86_64-w64-mingw32",
         "RemoteSha": "3.6.6"
       }
     },
@@ -4056,42 +4058,40 @@
       }
     },
     "shinyGovstyle": {
-      "Source": "github",
-      "Repository": null,
+      "Source": "CRAN",
+      "Repository": "https://packagemanager.posit.co/cran/latest",
       "description": {
         "Package": "shinyGovstyle",
         "Title": "Custom Gov Style Inputs for Shiny",
-        "Version": "0.2.0.9000",
+        "Version": "0.3.0",
         "Authors@R": "c(\n    person(\"Ross\", \"Wyatt\", , \"ross.wyatt@justice.gov.uk\", role = \"aut\"),\n    person(\"Cam\", \"Race\", , \"camrace8@gmail.com\", role = c(\"aut\", \"cre\")),\n    person(\"Sarah\", \"Wong\", role = \"aut\"),\n    person(\"Richard\", \"Bielby\", , \"richard.bielby@education.gov.uk\", role = \"ctb\"),\n    person(\"Charlotte\", \"Foster\", , \"charlotte.foster@education.gov.uk\", role = \"ctb\"),\n    person(\"Jeni\", \"Martin\", role = \"ctb\"),\n    person(\"Andrew\", \"Baker\", , \"andrew.baker1@dhsc.gov.uk\", role = \"ctb\")\n  )",
-        "Description": "Collection of 'shiny' application styling that are based on\n    the GOV.UK Design System. See\n    <https://design-system.service.gov.uk/components/> for details.",
+        "Description": "Provides 'shiny' components styled using the GOV.UK Design System.\n    See <https://design-system.service.gov.uk/components/> for component guidance.",
         "License": "GPL (>= 3)",
-        "URL": "https://github.com/dfe-analytical-services/shinyGovstyle",
+        "URL": "https://github.com/dfe-analytical-services/shinyGovstyle,\nhttps://dfe-analytical-services.github.io/shinyGovstyle/",
         "BugReports": "https://github.com/dfe-analytical-services/shinyGovstyle/issues",
         "Depends": "R (>= 4.1.0)",
-        "Imports": "bslib, htmltools, jsonlite, lifecycle, purrr, reactable,\nreadODS, readr, shiny (>= 0.14), shinyjs, stringr, writexl",
-        "Suggests": "knitr, rlang, rmarkdown, shinytest2, testthat",
+        "Imports": "bslib (>= 0.9.0), htmltools, jsonlite, lifecycle, purrr,\nreactable, readODS, readr, shiny (>= 0.14), shinyjs, stringr,\nwritexl",
+        "Suggests": "brand.yml, knitr, nanonext (>= 1.8.0), pkgdown (>= 2.1.1),\nrlang, rmarkdown, shinytest2, testthat",
         "VignetteBuilder": "knitr",
         "Config/testthat/edition": "3",
         "Encoding": "UTF-8",
+        "Language": "en-GB",
         "LazyData": "true",
-        "Roxygen": "list(markdown = TRUE)",
         "Config/roxygen2/version": "8.1.0",
-        "RemoteType": "github",
-        "RemoteHost": "api.github.com",
-        "RemoteRepo": "shinyGovstyle",
-        "RemoteUsername": "dfe-analytical-services",
-        "RemotePkgRef": "dfe-analytical-services/shinyGovstyle",
-        "RemoteRef": "HEAD",
-        "RemoteSha": "65309fd05adb1db1f888093e5bf1f398c30e3648",
-        "GithubRepo": "shinyGovstyle",
-        "GithubUsername": "dfe-analytical-services",
-        "GithubRef": "HEAD",
-        "GithubSHA1": "65309fd05adb1db1f888093e5bf1f398c30e3648",
         "NeedsCompilation": "no",
-        "Packaged": "2026-09-22 11:10:19 UTC; ASPARKS",
+        "Packaged": "2026-10-15 20:29:19 UTC; camra",
         "Author": "Ross Wyatt [aut],\n  Cam Race [aut, cre],\n  Sarah Wong [aut],\n  Richard Bielby [ctb],\n  Charlotte Foster [ctb],\n  Jeni Martin [ctb],\n  Andrew Baker [ctb]",
         "Maintainer": "Cam Race <camrace8@gmail.com>",
-        "Built": "R 4.5.3; ; 2026-09-22 11:10:24 UTC; windows"
+        "Repository": "RSPM",
+        "Date/Publication": "2026-10-15 20:40:02 UTC",
+        "Built": "R 4.5.0; ; 2026-10-16 04:16:34 UTC; windows",
+        "RemoteType": "standard",
+        "RemoteRef": "shinyGovstyle",
+        "RemotePkgRef": "shinyGovstyle",
+        "RemoteRepos": "https://packagemanager.posit.co/cran/latest",
+        "RemoteReposName": "CRAN",
+        "RemotePkgPlatform": "x86_64-w64-mingw32",
+        "RemoteSha": "0.3.0"
       }
     },
     "shinyalert": {
@@ -5557,7 +5557,7 @@
       "checksum": "dc21cf953d2a2a5bc3e773a6424aca5a"
     },
     ".Rprofile": {
-      "checksum": "556e07db5bf6f6bb40096f63c3306021"
+      "checksum": "1a418b0ad65565b6390d65efe520a786"
     },
     "data/1_pupil_teacher_numbers_2026-04-23.parquet": {
       "checksum": "51d8854903af6eaf58412f152dce9614"
@@ -5581,10 +5581,10 @@
       "checksum": "18b9f8b1f2fc1e395e1a60dc2a16e633"
     },
     "global.R": {
-      "checksum": "0f16e36b1192d2ac7452b0cd82080acb"
+      "checksum": "10488d6bab4f6fc8a7a69050a277061a"
     },
     "google-analytics.html": {
-      "checksum": "fee359a5ee76cdc6fcc704e3c9ab5ede"
+      "checksum": "29b42d2c1667f428883a16dfb223fbde"
     },
     "LICENSE": {
       "checksum": "45019769758bd08050ca9b18502b16e0"
@@ -5602,16 +5602,16 @@
       "checksum": "ba02c3b9e4da1d755f067d58014c94cc"
     },
     "R/ui_panels/twm_tab.R": {
-      "checksum": "e7f7fea011881a9ef044eafdbcead0a8"
+      "checksum": "cc827bb2eba4f771f71f2be083a9d06e"
     },
     "R/ui_panels/user_guide.R": {
-      "checksum": "79f422c7128698f553b9ae4acfea428e"
+      "checksum": "fa60de1727e3411fd9acdc2b55ca21d1"
     },
     "README.md": {
       "checksum": "30d899366b7819b6d684dde85f2bc8c6"
     },
     "renv.lock": {
-      "checksum": "7bec006626bd138850316d85c9c67f1e"
+      "checksum": "8250b2937cd9abcb1610ef646695cb56"
     },
     "server.R": {
       "checksum": "f5e6052672e87b09cc10552aafe5be48"
@@ -5623,7 +5623,7 @@
       "checksum": "55fff7179a67afa9bad0253f2d53b301"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-001_.new.png": {
-      "checksum": "c098f51e66e3a8068505ca6b24c121bc"
+      "checksum": "826b161b171979136905a18332e69036"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-001_.png": {
       "checksum": "0e961d03209277029c9c84c6de356e7c"
@@ -5632,7 +5632,7 @@
       "checksum": "55fff7179a67afa9bad0253f2d53b301"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-002_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-002_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5641,7 +5641,7 @@
       "checksum": "a5ca7989d742b9512d486cbaad82f09c"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-003_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-003_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5650,7 +5650,7 @@
       "checksum": "54573857e88f71ca44f6afcdbed49f0a"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-004_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-004_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5659,7 +5659,7 @@
       "checksum": "d6e991b1c756e7e26e3cff2f784aac3c"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-005_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-005_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5668,7 +5668,7 @@
       "checksum": "90aa97593c921aee9d7fb242d84197b7"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-006_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-006_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5677,7 +5677,7 @@
       "checksum": "d62d0ab44a06c9b40d7f225e71a69af4"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-007_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-007_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5686,7 +5686,7 @@
       "checksum": "4995577f3bd6acf4aea2187b8343eb48"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-008_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-008_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5695,7 +5695,7 @@
       "checksum": "7fe4b9cc0a21d23de0a24a283c6260eb"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-009_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-009_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5704,7 +5704,7 @@
       "checksum": "b65a30c3f448fc0ef6a1997ef1e88dc1"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-010_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-010_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5713,7 +5713,7 @@
       "checksum": "ce5a3ccfb7f5dfa143a4930a2f80dea3"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-011_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-011_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5722,7 +5722,7 @@
       "checksum": "9937169d7e6f8e0d5d48ca1eae533c7d"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-012_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-012_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5731,7 +5731,7 @@
       "checksum": "ee5acc731ef2839500009145fead9c73"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-013_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-013_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5740,7 +5740,7 @@
       "checksum": "ee5acc731ef2839500009145fead9c73"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-014_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-014_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5749,7 +5749,7 @@
       "checksum": "45fb39bcbdae32f8f8e8b85ef3be0ca8"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-015_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-015_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5758,7 +5758,7 @@
       "checksum": "67977de53f60a9f5894dbbacf3fbb808"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-016_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-016_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5767,7 +5767,7 @@
       "checksum": "8b175198942342052318c69774f0556b"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-017_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-017_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5776,7 +5776,7 @@
       "checksum": "95483a94eab1d9ad8cfabb586e9e6dcd"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-018_.new.png": {
-      "checksum": "5a9b74a03bd75a4c768a8cf92cc57d0f"
+      "checksum": "43d69c6a690d0d15baa6413c5e6f2884"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-018_.png": {
       "checksum": "a58a90519eeb5fa8f87165117f2cac3b"
@@ -5785,7 +5785,7 @@
       "checksum": "95483a94eab1d9ad8cfabb586e9e6dcd"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-019_.new.png": {
-      "checksum": "a3cbf8ada7dff7d1270a64380e8d2cb7"
+      "checksum": "98ae670f6552efd7fb24508b69bcdfe2"
     },
     "tests/testthat/_snaps/shinytest2/initial_state-019_.png": {
       "checksum": "c8a21f8f44c8ab415e04e57a0a51da50"
@@ -5806,7 +5806,7 @@
       "checksum": "da58cd241ee87542d1e8398ca0a43b06"
     },
     "ui.R": {
-      "checksum": "f7f86c9677761253c180a35ee608f7eb"
+      "checksum": "c1e1253c1adb3aceab7d4b4f53930331"
     },
     "www/cookie-consent.js": {
       "checksum": "8652c6fb9a01c5e834bf186d18fa3231"
