@@ -136,30 +136,34 @@ server <- function(input, output, session) {
       parent_pub_link,
       paste0("Supporting information data file ‘Calculation of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate initial teacher training (PGITT) trainee need and related data’ from this year’s publication (includes data from last year’s publication)."),
       twm_data_updated,
-      "Sufficiency metrics",
-      swc_link,
-      "Teacher vacancy rate, qualified teacher entrant rate, qualified teacher leaver rate and pupil to teacher ratio charts",
-      swc_data_updated,
-      "Quality metrics",
-      swc_link,
-      "Percentage of teachers still in service after qualifying, percentage of teachers with qualified teacher status and headcount of occasional teachers charts",
-      swc_data_updated,
-      "Subject level metrics",
-      swc_link,
-      "Proportion of secondary subject hours taught by a teacher with a relevant post A level qualification (specialism rate) and teachers per 1,000 pupils charts",
-      swc_data_updated,
-      "Subject level metrics",
-      parent_pub_link,
-      "Teaching hours charts",
-      swc_data_updated,
-      "PGITT metrics",
+      "Teacher training and recruitment",
       itt_census_link,
       "Number of postgraduate initial teacher training (PGITT) trainees and percentage of PGITT trainee need met charts",
       itt_data_updated,
-      "PGITT metrics",
+      "Teacher training and recruitment",
       itt_pp_link,
       "Percentage of PGITT trainees that achieved QTS and were teaching in a state-funded school chart",
-      itt_data_updated
+      itt_data_updated,
+      "Teacher retention and turnover",
+      swc_link,
+      "Qualified teacher entrant rate, qualified teacher leaver rate and percentage of teachers still in service after qualifying charts",
+      swc_data_updated,
+      "Teacher supply and sufficiency",
+      swc_link,
+      "Pupil to teacher ratio, teacher vacancy rate and headcount of occasional teachers charts",
+      swc_data_updated,
+      "Teacher qualifications and expertise",
+      swc_link,
+      "Percentage of teachers with qualified teacher status and proportion of secondary subject hours taught by a teacher with a relevant post A level qualification (specialism rate) charts",
+      swc_data_updated,
+      "Subject-level teacher supply",
+      swc_link,
+      "Teachers per 1,000 pupils charts",
+      swc_data_updated,
+      "Subject-level teacher supply",
+      parent_pub_link,
+      "Teaching hours charts",
+      swc_data_updated
     )
 
     govReactable(
@@ -1269,27 +1273,60 @@ server <- function(input, output, session) {
 
   # School Workforce Census (SWC) tabs ----------------------------------------------------------------------------------
 
-  # Sufficiency metrics, Quality metrics and Subject level metrics tabs all show
-  # SWC measures with the same chart / table / download layout. The outputs for each
-  # are registered by swc_tab_server() (see R/swc_tab_server.R) using the matching
-  # prefix from swc_tab_panel() in the UI.
+  # The tabs of the Wider teacher supply metrics section all show measures over time
+  # with the same chart / table / download layout. The outputs for each are registered
+  # by swc_tab_server() (see R/swc_tab_server.R) using the matching prefix from
+  # swc_tab_panel() in the UI.
 
-  # Sufficiency metrics: vacancy, entrant and leaver rates, and pupil to teacher ratios
+  # Teacher training and recruitment: PGITT trainees and percentage of need met
+  # (Initial Teacher Training Census), and trainees that achieved QTS and were teaching
+  # (Initial Teacher Training Performance Profiles)
   swc_tab_server(
     input,
     output,
     session,
-    prefix = "swc",
-    data = swc_data,
+    prefix = "training",
+    data = itt_data,
+    file_prefix = "itt",
+    data_date = itt_data_date
+  )
+
+  # Teacher retention and turnover: entrant and leaver rates, and teachers still in
+  # service after qualifying
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "retention",
+    data = swc_retention_data
+  )
+
+  # Teacher supply and sufficiency: pupil to teacher ratios, vacancy rates and
+  # occasional teachers
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "supply",
+    data = swc_supply_data,
     teacher_type_filter = TRUE
   )
 
-  # Quality metrics: teachers in service after qualifying, QTS and occasional teachers
-  swc_tab_server(input, output, session, prefix = "quality", data = swc_quality_data)
+  # Teacher qualifications and expertise: QTS, and the specialism rate for the
+  # selected subject (the subject filter only applies to the specialism rate)
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "qualifications",
+    data = swc_qualifications_data,
+    breakdown_filter = TRUE,
+    breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
+  )
 
-  # Subject level metrics: specialism rate, teaching hours and teachers per 1,000 pupils
-  # for the selected subject (including 'All subjects'). The subjects available
-  # differ by measure, and the chart y axis scales to the selected subject
+  # Subject-level teacher supply: teachers per 1,000 pupils and teaching hours for the
+  # selected subject (including 'All subjects'). The subjects available differ by
+  # measure, and the chart y axis scales to the selected subject
   swc_tab_server(
     input,
     output,
@@ -1298,18 +1335,6 @@ server <- function(input, output, session) {
     data = swc_subject_data,
     breakdown_filter = TRUE,
     breakdown_choices_by_measure = choices_subject_breakdown_by_measure
-  )
-
-  # PGITT metrics: PGITT trainees and percentage of need met (Initial Teacher Training Census), and
-  # trainees that achieved QTS and were teaching (Initial Teacher Training Performance Profiles)
-  swc_tab_server(
-    input,
-    output,
-    session,
-    prefix = "itt",
-    data = itt_data,
-    file_prefix = "itt",
-    data_date = itt_data_date
   )
 
   # Dashboard navigation --------------------------------------------------------------------------------------------
@@ -1394,52 +1419,27 @@ server <- function(input, output, session) {
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
 
-  # Sufficiency metrics link
+  # Wider teacher supply metrics links. Each introduction link opens the sub-tab
+  # with the same name
 
-  observeEvent(input$link_to_swc_measures, {
-    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
-    bslib::nav_select(
-      "wider_metrics_tabsetpanels",
-      selected = "Sufficiency metrics"
-    )
-    # Force scroll to top
-    shinyjs::runjs("window.scrollTo(0, 0);")
-  })
+  wider_metrics_links <- c(
+    link_to_training_metrics = "Teacher training and recruitment",
+    link_to_retention_metrics = "Teacher retention and turnover",
+    link_to_supply_metrics = "Teacher supply and sufficiency",
+    link_to_qualifications_metrics = "Teacher qualifications and expertise",
+    link_to_subject_metrics = "Subject-level teacher supply"
+  )
 
-  # Quality metrics link
-
-  observeEvent(input$link_to_quality_metrics, {
-    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
-    bslib::nav_select(
-      "wider_metrics_tabsetpanels",
-      selected = "Quality metrics"
-    )
-    # Force scroll to top
-    shinyjs::runjs("window.scrollTo(0, 0);")
-  })
-
-  # Subject level metrics link
-
-  observeEvent(input$link_to_subject_metrics, {
-    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
-    bslib::nav_select(
-      "wider_metrics_tabsetpanels",
-      selected = "Subject level metrics"
-    )
-    # Force scroll to top
-    shinyjs::runjs("window.scrollTo(0, 0);")
-  })
-
-  # PGITT metrics link
-
-  observeEvent(input$link_to_pgitt_metrics, {
-    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
-    bslib::nav_select(
-      "wider_metrics_tabsetpanels",
-      selected = "PGITT metrics"
-    )
-    # Force scroll to top
-    shinyjs::runjs("window.scrollTo(0, 0);")
+  lapply(names(wider_metrics_links), function(link_id) {
+    observeEvent(input[[link_id]], {
+      bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+      bslib::nav_select(
+        "wider_metrics_tabsetpanels",
+        selected = wider_metrics_links[[link_id]]
+      )
+      # Force scroll to top
+      shinyjs::runjs("window.scrollTo(0, 0);")
+    })
   })
 
   # User guide link #1

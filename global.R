@@ -262,7 +262,7 @@ flow_type_labels <- dplyr::case_when(
 
 names(choices_flow_type) <- flow_type_labels
 
-# Add data for the Sufficiency metrics tab (all from the School Workforce Census, SWC) -----
+# Add data for the School Workforce Census (SWC) tabs of the Wider teacher supply metrics section -----
 
 # Date the SWC measures data files were produced (matches the file names in
 # data/). Used in download file names and the 'Data last updated' text.
@@ -281,75 +281,85 @@ swc_ptr_qualified <- read_swc_ptr_qualified()
 
 swc_ptr_all <- read_swc_ptr_all()
 
-# Final dataset
-swc_data <- bind_rows(
-  swc_vacancies,
-  swc_entrants,
-  swc_leavers,
-  swc_ptr_qualified,
-  swc_ptr_all
-)
-
-# Choices for the measure filter on the Sufficiency metrics tab
-# Ordered as vacancies, entrants, leavers then pupil to teacher ratio
-
-choices_swc_measure <- c(
-  unname(swc_measure_names[c("vacancies", "entrants", "leavers")]),
-  swc_ptr_label
-)
-
-# Choices for the teacher type filter, shown when the pupil to teacher ratio is selected
-
-choices_swc_teacher_type <- names(swc_ptr_teacher_types)
-
-# Add data for the Quality metrics tab (all from SWC) -------------------------------
-
 swc_in_service <- read_swc_in_service()
 
 swc_qts <- read_swc_qts()
 
 swc_occasional <- read_swc_occasional()
 
-# Final dataset
-swc_quality_data <- bind_rows(swc_in_service, swc_qts, swc_occasional)
+swc_specialism <- read_swc_specialism()
 
-# Choices for the measure filter on the Quality metrics tab
+swc_teaching_hours <- read_swc_teaching_hours()
 
-choices_quality_measure <- unname(swc_quality_measure_names)
+swc_teachers_per_1000 <- read_swc_teachers_per_1000()
 
-# Add data for the Subject level metrics tab (all from SWC) -------------------------
+# Choices for the teacher type filter, shown when the pupil to teacher ratio is selected
 
-swc_subject_data <- bind_rows(
-  read_swc_specialism(),
-  read_swc_teaching_hours(),
-  read_swc_teachers_per_1000()
+choices_swc_teacher_type <- names(swc_ptr_teacher_types)
+
+# Teacher retention and turnover tab ------------------------------------------------
+
+swc_retention_data <- bind_rows(swc_entrants, swc_leavers, swc_in_service)
+
+choices_retention_measure <- c(
+  unname(swc_measure_names[c("entrants", "leavers")]),
+  unname(swc_quality_measure_names["in_service"])
 )
 
-# Choices for the measure filter on the Subject level metrics tab
+# Teacher supply and sufficiency tab ------------------------------------------------
+# The two pupil to teacher ratio datasets share one option, swc_ptr_label
 
-choices_subject_measure <- unname(swc_subject_measure_names)
+swc_supply_data <- bind_rows(
+  swc_ptr_qualified,
+  swc_ptr_all,
+  swc_vacancies,
+  swc_occasional
+)
 
-# Choices for the subject filter on the Subject level metrics tab. Each measure
-# has its own list of subjects, so the filter is updated when the measure changes.
-# The overall figure ('All subjects') is listed first, followed by
-# subjects alphabetically
+choices_supply_measure <- c(
+  swc_ptr_label,
+  unname(swc_measure_names["vacancies"]),
+  unname(swc_quality_measure_names["occasional"])
+)
 
-choices_subject_breakdown_by_measure <- lapply(
-  stats::setNames(choices_subject_measure, choices_subject_measure),
-  function(m) {
-    subjects <- unique(as.character(swc_subject_data$breakdown[swc_subject_data$measure == m]))
-    c(
-      intersect(swc_subject_overall, subjects),
-      sort(setdiff(subjects, swc_subject_overall))
-    )
-  }
+# Teacher qualifications and expertise tab ------------------------------------------
+# The subject filter only applies to the specialism rate
+
+swc_qualifications_data <- bind_rows(swc_qts, swc_specialism)
+
+choices_qualifications_measure <- c(
+  unname(swc_quality_measure_names["qts"]),
+  unname(swc_subject_measure_names["specialism"])
+)
+
+choices_qualifications_breakdown_by_measure <- swc_breakdown_choices_by_measure(
+  swc_qualifications_data,
+  swc_subject_measure_names[["specialism"]]
+)
+
+# Subjects shown when the specialism rate is first selected
+choices_qualifications_breakdown <- choices_qualifications_breakdown_by_measure[[1]]
+
+# Subject-level teacher supply tab --------------------------------------------------
+# Each measure has its own list of subjects, so the subject filter is updated when
+# the measure changes
+
+swc_subject_data <- bind_rows(swc_teachers_per_1000, swc_teaching_hours)
+
+choices_subject_measure <- unname(
+  swc_subject_measure_names[c("teachers_per_1000", "teaching_hours")]
+)
+
+choices_subject_breakdown_by_measure <- swc_breakdown_choices_by_measure(
+  swc_subject_data,
+  choices_subject_measure
 )
 
 # Subjects shown when the tab first loads (the first measure)
 
 choices_subject_breakdown <- choices_subject_breakdown_by_measure[[1]]
 
-# Add data for the PGITT metrics tab (from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles) ----
+# Teacher training and recruitment tab (from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles) ----
 
 # Date the ITT data files were produced (matches the file names in data/)
 itt_data_date <- "2026-11-02"
@@ -365,6 +375,9 @@ itt_qts_teaching <- read_itt_qts_teaching()
 # Final dataset
 itt_data <- bind_rows(itt_trainees, itt_need_met, itt_qts_teaching)
 
-# Choices for the measure filter on the PGITT metrics tab
+# Choices for the measure filter on the Teacher training and recruitment tab:
+# trainee numbers, employment rate (achieved QTS and teaching), then need met
 
-choices_itt_measure <- unname(itt_measure_names)
+choices_itt_measure <- unname(
+  itt_measure_names[c("trainees", "qts_teaching", "need_met")]
+)

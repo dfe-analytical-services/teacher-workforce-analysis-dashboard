@@ -374,14 +374,14 @@ swc_ptr_teacher_types <- c(
   "Qualified and unqualified teachers" = swc_measure_names[["ptr_all"]]
 )
 
-# Display names for the measures shown on the Quality metrics tab
+# Display names for the measures shown on the Teacher retention and turnover, Teacher supply and sufficiency and Teacher qualifications and expertise tabs
 swc_quality_measure_names <- c(
   in_service = "Percentage of teachers still in service after qualifying",
   qts = "Percentage of teachers with qualified teacher status (QTS)",
   occasional = "Headcount of occasional teachers"
 )
 
-# Display names for the measures shown on the Subject level metrics tab
+# Display names for the measures shown on the Teacher qualifications and expertise and Subject-level teacher supply tabs
 swc_subject_measure_names <- c(
   specialism = "Specialism rate",
   teaching_hours = "Teaching hours",
@@ -394,11 +394,11 @@ swc_ratio_measures <- c(
   swc_subject_measure_names["teachers_per_1000"]
 )
 
-# The subject representing all subjects on the Subject level metrics tab. It is
+# The subject representing all subjects on the subject filters. It is
 # listed first in each measure's subject filter
 swc_subject_overall <- "All subjects"
 
-# Display names for the measures shown on the PGITT metrics tab. These come
+# Display names for the measures shown on the Teacher training and recruitment tab. These come
 # from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles
 # rather than the SWC, but use the same chart / table / download layout
 itt_measure_names <- c(
@@ -410,7 +410,7 @@ itt_measure_names <- c(
   )
 )
 
-# Teaching hours on the Subject level metrics tab come from the teacher workforce
+# Teaching hours on the Subject-level teacher supply tab come from the teacher workforce
 # model (TWM) rather than the SWC
 twm_source <- "teacher workforce model (TWM)"
 

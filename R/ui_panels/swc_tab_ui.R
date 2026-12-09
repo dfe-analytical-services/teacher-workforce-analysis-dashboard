@@ -1,8 +1,9 @@
 # # ---------------------------------------------------------------------------------------------------------------
 #
-# USER INTERFACE COMPONENTS FOR: tabs showing School Workforce Census (SWC) measures over time
-# (Sufficiency metrics, Quality metrics and Subject level metrics), and the PGITT metrics tab,
-# which uses the same layout with data from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles
+# USER INTERFACE COMPONENTS FOR: tabs showing measures over time in the Wider teacher supply metrics section
+# (Teacher retention and turnover, Teacher supply and sufficiency, Teacher qualifications and expertise
+# and Subject-level teacher supply), and the Teacher training and recruitment tab, which uses the same layout
+# with data from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles
 #
 # Each tab has the same layout: chart / table / download views on the left, and a measure filter
 # with an "About this graph" box on the right, followed by a definitions box.
@@ -22,6 +23,9 @@
 # param: breakdown_choices Optional character vector of choices for a second
 #        filter (e.g. subjects). If NULL no second filter is shown
 # param: breakdown_label Label for the second filter
+# param: breakdown_measures Optional character vector of the measures the second
+#        filter applies to. The filter is only shown when one of these is selected.
+#        If NULL the filter is always shown
 # param: teacher_type_choices Optional character vector of choices for a filter
 #        for whether unqualified teachers are included. It is only shown when the
 #        pupil to teacher ratio (swc_ptr_label) is selected in the measure filter.
@@ -42,6 +46,7 @@ swc_tab_panel <- function(
   definitions,
   breakdown_choices = NULL,
   breakdown_label = NULL,
+  breakdown_measures = NULL,
   teacher_type_choices = NULL,
   data_source = "School Workforce Census (SWC)",
   data_source_link = source_link(data_source, swc_publication_url),
@@ -138,12 +143,26 @@ swc_tab_panel <- function(
                 )
               },
               if (!is.null(breakdown_choices)) {
-                shinyGovstyle::select_Input(
+                breakdown_filter <- shinyGovstyle::select_Input(
                   inputId = paste0("filter_", prefix, "_breakdown"),
                   label = breakdown_label,
                   select_text = breakdown_choices,
                   select_value = breakdown_choices
                 )
+
+                # Only show the breakdown filter for the measures which use it
+                if (is.null(breakdown_measures)) {
+                  breakdown_filter
+                } else {
+                  conditionalPanel(
+                    condition = sprintf(
+                      "%s.includes(input.filter_%s_measure)",
+                      as.character(jsonlite::toJSON(unname(breakdown_measures))),
+                      prefix
+                    ),
+                    breakdown_filter
+                  )
+                }
               }
             )
           ),

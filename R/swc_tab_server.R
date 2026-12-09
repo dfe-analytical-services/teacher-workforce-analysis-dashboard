@@ -1,8 +1,10 @@
 # -----------------------------------------------------------------------------
-# Server logic shared by the tabs which show School Workforce Census (SWC)
-# measures over time: Sufficiency metrics, Quality metrics and
-# Subject level metrics. Also used by the PGITT metrics tab, which has the same
-# layout but uses data from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles.
+# Server logic shared by the tabs of the Wider teacher supply metrics section,
+# which show measures over time: Teacher retention and turnover, Teacher supply
+# and sufficiency, Teacher qualifications and expertise, and Subject-level teacher
+# supply (mostly School Workforce Census data). Also used by the Teacher training
+# and recruitment tab, which has the same layout but uses data from the Initial
+# Teacher Training Census and Initial Teacher Training Performance Profiles.
 #
 # Each tab has the same layout (chart, table and download views with a measure
 # filter), so the server logic is written once here and registered per tab with
@@ -28,7 +30,9 @@
 # param: data Long-format SWC data, as returned by read_swc_*(), with columns
 #        measure, breakdown, academic_year, start_year, value
 # param: breakdown_filter If TRUE the tab has a filter for a single breakdown
-#        (e.g. subject), and only that breakdown is shown
+#        (e.g. subject), and only that breakdown is shown. If
+#        breakdown_choices_by_measure is also given, the filter only applies to the
+#        measures named in it; other measures on the tab show all their breakdowns
 # param: comparator Optional breakdown which is always shown alongside the
 #        selected breakdown for comparison (e.g. "All subjects"). If NULL only
 #        the selected breakdown is shown, and the y axis scales to it
@@ -65,16 +69,6 @@ swc_tab_server <- function(
     gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(x)))
   }
 
-  # Selected breakdown, e.g. subject (NULL if the tab has no breakdown filter)
-
-  selected_breakdown <- reactive({
-    if (!breakdown_filter) {
-      return(NULL)
-    }
-    req(input[[breakdown_id]])
-    input[[breakdown_id]]
-  })
-
   # Selected measure, as named in the data. The pupil to teacher ratio is one
   # option in the measure filter, with the teacher type filter choosing which
   # of the two ratio datasets is used
@@ -89,6 +83,26 @@ swc_tab_server <- function(
     }
 
     measure_in
+  })
+
+  # Does the breakdown filter apply to the selected measure? If
+  # breakdown_choices_by_measure is given, only the measures named in it have a
+  # breakdown filter (e.g. specialism rate by subject, but not QTS, on the same tab)
+
+  breakdown_active <- reactive({
+    breakdown_filter &&
+      (is.null(breakdown_choices_by_measure) ||
+        selected_measure() %in% names(breakdown_choices_by_measure))
+  })
+
+  # Selected breakdown, e.g. subject (NULL if the selected measure has no breakdown filter)
+
+  selected_breakdown <- reactive({
+    if (!breakdown_active()) {
+      return(NULL)
+    }
+    req(input[[breakdown_id]])
+    input[[breakdown_id]]
   })
 
   # Update the breakdown filter when the measure changes, because each measure
@@ -133,7 +147,7 @@ swc_tab_server <- function(
         breakdown = factor(as.character(breakdown), levels = unique(as.character(breakdown)))
       )
 
-    if (breakdown_filter) {
+    if (breakdown_active()) {
       # Selected breakdown first, so it takes the first colour on the chart.
       # A selection left over from a previous measure which this measure has no
       # data for is replaced by the first breakdown, until the filter has updated
@@ -333,7 +347,7 @@ swc_tab_server <- function(
         c(
           file_prefix,
           slug(selected_measure()),
-          if (breakdown_filter) slug(selected_breakdown()),
+          if (!is.null(selected_breakdown())) slug(selected_breakdown()),
           data_date
         ),
         collapse = "_"

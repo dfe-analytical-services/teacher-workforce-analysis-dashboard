@@ -1,6 +1,6 @@
 # =============================================================================
-# Tests for swc_tab_server(), the shared server logic for the Sufficiency
-# metrics, Quality metrics and Subject level metrics tabs.
+# Tests for swc_tab_server(), the shared server logic for the tabs of the Wider
+# teacher supply metrics section.
 #
 # Each test registers the tab outputs in a minimal server so they can be
 # tested without the rest of the app.
@@ -15,9 +15,9 @@ set_input <- function(session, name, value) {
 
 test_that("each tab's outputs and downloads work for every measure", {
   tabs <- list(
-    swc = list(data = swc_data, measures = choices_swc_measure),
-    quality = list(data = swc_quality_data, measures = choices_quality_measure),
-    itt = list(data = itt_data, measures = choices_itt_measure)
+    training = list(data = itt_data, measures = choices_itt_measure),
+    retention = list(data = swc_retention_data, measures = choices_retention_measure),
+    supply = list(data = swc_supply_data, measures = choices_supply_measure)
   )
 
   for (prefix in names(tabs)) {
@@ -32,16 +32,16 @@ test_that("each tab's outputs and downloads work for every measure", {
           session,
           prefix = tab_prefix,
           data = tab$data,
-          teacher_type_filter = tab_prefix == "swc"
+          teacher_type_filter = tab_prefix == "supply"
         )
       }
 
       shiny::testServer(server_fn, {
         # The teacher type filter is only used by the pupil to teacher ratio
-        if (tab_prefix == "swc") {
+        if (tab_prefix == "supply") {
           set_input(
             session,
-            "filter_swc_teacher_type",
+            "filter_supply_teacher_type",
             choices_swc_teacher_type[1]
           )
         }
@@ -71,30 +71,31 @@ test_that("each tab's outputs and downloads work for every measure", {
 })
 
 
-test_that("the subject tab shows the selected subject alongside 'All subjects'", {
+test_that("the qualifications tab shows the selected subject alongside 'All subjects' for the specialism rate", {
   server_fn <- function(input, output, session) {
     swc_tab_server(
       input,
       output,
       session,
-      prefix = "subject",
-      data = swc_subject_data,
+      prefix = "qualifications",
+      data = swc_qualifications_data,
       breakdown_filter = TRUE,
-      comparator = "All subjects"
+      comparator = "All subjects",
+      breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
     )
   }
 
   shiny::testServer(server_fn, {
     session$setInputs(
-      filter_subject_measure = choices_subject_measure[1],
-      filter_subject_breakdown = "Biology",
-      file_type_subject = "CSV (Up to 1 MB)"
+      filter_qualifications_measure = swc_subject_measure_names[["specialism"]],
+      filter_qualifications_breakdown = "Biology",
+      file_type_qualifications = "CSV (Up to 1 MB)"
     )
 
-    expect_no_error(output$subject_timeseries_plot)
-    expect_no_error(output$table_subject_measures)
+    expect_no_error(output$qualifications_timeseries_plot)
+    expect_no_error(output$table_qualifications_measures)
 
-    csv <- utils::read.csv(output$download_subject_measures, check.names = FALSE)
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
 
     # Selected subject first, then the comparator
     expect_equal(
@@ -107,15 +108,57 @@ test_that("the subject tab shows the selected subject alongside 'All subjects'",
     expect_true(all(csv$`Biology (%)` > 1))
 
     # Selecting 'All subjects' shows a single line
-    session$setInputs(filter_subject_breakdown = "All subjects")
+    session$setInputs(filter_qualifications_breakdown = "All subjects")
     csv_all <- utils::read.csv(
-      output$download_subject_measures,
+      output$download_qualifications_measures,
       check.names = FALSE
     )
     expect_equal(
       names(csv_all),
       c("Measure", "Academic year", "All subjects (%)")
     )
+  })
+})
+
+
+test_that("the qualifications tab's subject filter only applies to the specialism rate", {
+  server_fn <- function(input, output, session) {
+    swc_tab_server(
+      input,
+      output,
+      session,
+      prefix = "qualifications",
+      data = swc_qualifications_data,
+      breakdown_filter = TRUE,
+      breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
+    )
+  }
+
+  shiny::testServer(server_fn, {
+    session$setInputs(file_type_qualifications = "CSV (Up to 1 MB)")
+
+    # QTS shows both school phases, whatever subject was last selected
+    session$setInputs(
+      filter_qualifications_measure = swc_quality_measure_names[["qts"]],
+      filter_qualifications_breakdown = "Biology"
+    )
+    expect_no_error(output$qualifications_timeseries_plot)
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
+    expect_equal(
+      names(csv),
+      c(
+        "Measure", "Academic year",
+        "State-funded nursery and primary (%)", "State-funded secondary (%)"
+      )
+    )
+
+    # A subject the specialism rate has no data for falls back to 'All subjects'
+    session$setInputs(
+      filter_qualifications_measure = swc_subject_measure_names[["specialism"]],
+      filter_qualifications_breakdown = "Classics"
+    )
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
+    expect_true(startsWith(names(csv)[3], "All subjects"))
   })
 })
 
@@ -157,14 +200,6 @@ test_that("the subject tab shows one subject at a time for every measure, includ
         expect_gt(nrow(csv), 10)
       }
     }
-
-    # A subject the new measure has no data for falls back to the first subject
-    session$setInputs(
-      filter_subject_measure = swc_subject_measure_names[["specialism"]],
-      filter_subject_breakdown = "Classics"
-    )
-    csv <- utils::read.csv(output$download_subject_measures, check.names = FALSE)
-    expect_true(startsWith(names(csv)[3], "All subjects"))
   })
 })
 
@@ -175,18 +210,18 @@ test_that("the occasional teachers download holds whole-number headcounts, not p
       input,
       output,
       session,
-      prefix = "quality",
-      data = swc_quality_data
+      prefix = "supply",
+      data = swc_supply_data
     )
   }
 
   shiny::testServer(server_fn, {
     session$setInputs(
-      filter_quality_measure = swc_quality_measure_names[["occasional"]],
-      file_type_quality = "CSV (Up to 1 MB)"
+      filter_supply_measure = swc_quality_measure_names[["occasional"]],
+      file_type_supply = "CSV (Up to 1 MB)"
     )
 
-    csv <- utils::read.csv(output$download_quality_measures, check.names = FALSE)
+    csv <- utils::read.csv(output$download_supply_measures, check.names = FALSE)
 
     expect_equal(
       names(csv),
@@ -207,25 +242,25 @@ test_that("the pupil to teacher ratio is one measure, with a teacher type filter
       input,
       output,
       session,
-      prefix = "swc",
-      data = swc_data,
+      prefix = "supply",
+      data = swc_supply_data,
       teacher_type_filter = TRUE
     )
   }
 
   shiny::testServer(server_fn, {
     session$setInputs(
-      filter_swc_measure = swc_ptr_label,
-      filter_swc_teacher_type = "Qualified teachers only",
-      file_type_swc = "CSV (Up to 1 MB)"
+      filter_supply_measure = swc_ptr_label,
+      filter_supply_teacher_type = "Qualified teachers only",
+      file_type_supply = "CSV (Up to 1 MB)"
     )
 
-    csv_qualified <- utils::read.csv(output$download_swc_measures, check.names = FALSE)
+    csv_qualified <- utils::read.csv(output$download_supply_measures, check.names = FALSE)
     expect_equal(unique(csv_qualified$Measure), swc_measure_names[["ptr_qualified"]])
 
-    session$setInputs(filter_swc_teacher_type = "Qualified and unqualified teachers")
+    session$setInputs(filter_supply_teacher_type = "Qualified and unqualified teachers")
 
-    csv_all <- utils::read.csv(output$download_swc_measures, check.names = FALSE)
+    csv_all <- utils::read.csv(output$download_supply_measures, check.names = FALSE)
     expect_equal(unique(csv_all$Measure), swc_measure_names[["ptr_all"]])
 
     # Including unqualified teachers gives a lower ratio
@@ -237,26 +272,26 @@ test_that("the pupil to teacher ratio is one measure, with a teacher type filter
 })
 
 
-test_that("the PGITT metrics download names the ITT data and shows whole percentages", {
+test_that("the teacher training and recruitment download names the ITT data and shows whole percentages", {
   server_fn <- function(input, output, session) {
     swc_tab_server(
       input,
       output,
       session,
-      prefix = "itt",
+      prefix = "training",
       data = itt_data,
-      file_prefix = "itt",
+      file_prefix = "training",
       data_date = itt_data_date
     )
   }
 
   shiny::testServer(server_fn, {
     session$setInputs(
-      filter_itt_measure = itt_measure_names[["need_met"]],
-      file_type_itt = "CSV (Up to 1 MB)"
+      filter_training_measure = itt_measure_names[["need_met"]],
+      file_type_training = "CSV (Up to 1 MB)"
     )
 
-    path <- output$download_itt_measures
+    path <- output$download_training_measures
     csv <- utils::read.csv(path, check.names = FALSE)
 
     expect_equal(
@@ -266,8 +301,8 @@ test_that("the PGITT metrics download names the ITT data and shows whole percent
     expect_equal(csv$`Secondary (%)`, round(csv$`Secondary (%)`))
     expect_true(any(csv$`Primary (%)` > 100))
 
-    session$setInputs(filter_itt_measure = itt_measure_names[["trainees"]])
-    csv_trainees <- utils::read.csv(output$download_itt_measures, check.names = FALSE)
+    session$setInputs(filter_training_measure = itt_measure_names[["trainees"]])
+    csv_trainees <- utils::read.csv(output$download_training_measures, check.names = FALSE)
     expect_equal(names(csv_trainees), c("Measure", "Academic year", "Primary", "Secondary"))
   })
 })

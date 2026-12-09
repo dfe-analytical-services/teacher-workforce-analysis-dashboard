@@ -75,30 +75,38 @@ user_guide_panel <- function() {
             ),
             tags$li(
               gov_text(
-                "View historic teacher vacancy, entrant and leaver rates, and pupil to teacher ratios, ",
-                "in the sufficiency metrics tab. This tab uses data from the School Workforce Census (SWC)."
+                "View the number of PGITT trainees, the percentage of PGITT trainees that achieved QTS ",
+                "and were teaching in a state-funded school, and the percentage of PGITT trainee need ",
+                "met in the teacher training and recruitment tab. This tab uses data from the Initial ",
+                "Teacher Training Census and Initial Teacher Training Performance Profiles."
               )
             ),
             tags$li(
               gov_text(
-                "View the percentage of teachers still in service after qualifying, the percentage of ",
-                "teachers with qualified teacher status and the number of occasional teachers in the ",
-                "quality metrics tab. This tab uses data from the School Workforce Census (SWC)."
+                "View historic qualified teacher entrant and leaver rates, and the percentage of ",
+                "teachers still in service after qualifying, in the teacher retention and turnover tab. ",
+                "This tab uses data from the School Workforce Census (SWC)."
               )
             ),
             tags$li(
               gov_text(
-                "View the specialism rate, teaching hours and teachers per 1,000 pupils for secondary ",
-                "subjects in the subject level metrics tab. This tab uses data from the School Workforce ",
+                "View pupil to teacher ratios, teacher vacancy rates and the number of occasional ",
+                "teachers in the teacher supply and sufficiency tab. This tab uses data from the ",
+                "School Workforce Census (SWC)."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View the percentage of teachers with qualified teacher status and the specialism rate ",
+                "for secondary subjects in the teacher qualifications and expertise tab. This tab uses ",
+                "data from the School Workforce Census (SWC)."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View teachers per 1,000 pupils and teaching hours for secondary subjects in the ",
+                "subject-level teacher supply tab. This tab uses data from the School Workforce ",
                 "Census (SWC), except for teaching hours, which come from the teacher workforce model (TWM)."
-              )
-            ),
-            tags$li(
-              gov_text(
-                "View the number of PGITT trainees, the percentage of PGITT trainee need met, and the ",
-                "percentage of PGITT trainees that achieved QTS and were teaching in a state-funded ",
-                "school in the PGITT metrics tab. This tab uses data from the Initial Teacher Training ",
-                "Census and Initial Teacher Training Performance Profiles."
               )
             )
           ),

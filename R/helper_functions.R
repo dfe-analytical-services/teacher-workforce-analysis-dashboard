@@ -353,7 +353,7 @@ swc_percent_accuracy <- function(measure) {
 # Data source for a measure shown on the SWC style tabs
 # --------------------------------------------------------------------------------------
 #
-# PGITT metrics come from the Initial Teacher Training Census or Initial Teacher Training Performance Profiles, and teaching
+# Teacher training and recruitment measures come from the Initial Teacher Training Census or Initial Teacher Training Performance Profiles, and teaching
 # hours come from the teacher workforce model (TWM); all other measures come from
 # the School Workforce Census (SWC).
 #
@@ -373,6 +373,35 @@ swc_data_source <- function(measure) {
   } else {
     "School Workforce Census (SWC)"
   }
+}
+
+# --------------------------------------------------------------------------------------
+# Subject choices for each measure
+# --------------------------------------------------------------------------------------
+#
+# Each measure can have its own list of subjects. The overall figure
+# (swc_subject_overall, 'All subjects') is listed first, followed by the other
+# subjects alphabetically.
+#
+# param: data Long-format data with columns measure and breakdown
+# param: measures A character vector of measure names
+#
+# return: A named list, with measure names as names and the subject choices for
+#         that measure as values
+#
+# --------------------------------------------------------------------------------------
+
+swc_breakdown_choices_by_measure <- function(data, measures) {
+  lapply(
+    stats::setNames(measures, measures),
+    function(m) {
+      subjects <- unique(as.character(data$breakdown[data$measure == m]))
+      c(
+        intersect(swc_subject_overall, subjects),
+        sort(setdiff(subjects, swc_subject_overall))
+      )
+    }
+  )
 }
 
 # --------------------------------------------------------------------------------------
