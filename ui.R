@@ -87,7 +87,7 @@ ui <- function(input, output, session) {
       type = "Beta",
       label = paste0(
         "This dashboard is in beta phase and we are still reviewing performance and reliability. ",
-        'Use this <a href="https://forms.cloud.microsoft/e/NZ5fLvCyBX" ',
+        'Use this <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=yXfS-grGoU2187O4s0qC-XcqeWbLVHxEoJj9HaGcuIhUNzNVUk8zTENXQkdEVzE1RTRDM1o0U1FSTy4u" ',
         'target="_blank" rel="noopener noreferrer">',
         "feedback form (opens in new tab)</a> ",
         "or email ittstatistics.publications@education.gov.uk with general queries."
@@ -118,7 +118,7 @@ ui <- function(input, output, session) {
             team_email = "ittstatistics.publications@education.gov.uk",
             contact_name = "Melissa Cook",
             repo_name = "https://github.com/dfe-analytical-services/teacher-workforce-analysis-dashboard",
-            form_url = "https://forms.cloud.microsoft/e/NZ5fLvCyBX"
+            form_url = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=yXfS-grGoU2187O4s0qC-XcqeWbLVHxEoJj9HaGcuIhUNzNVUk8zTENXQkdEVzE1RTRDM1o0U1FSTy4u"
           )
         )
       )
