@@ -1273,7 +1273,7 @@
       "Maintainer": "Rich Bielby <richard.bielby@education.gov.uk>",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
-      "RemoteUsername": "dfe-analytical-services",
+      "RemoteUsername": "rmbielby",
       "RemoteRepo": "dfeshiny",
       "RemoteRef": "main",
       "RemoteSha": "d984606b7e6b34ec3762f788ca02c71be08ec65c"
