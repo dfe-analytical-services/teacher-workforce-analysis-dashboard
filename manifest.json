@@ -1278,36 +1278,35 @@
       "description": {
         "Package": "dfeshiny",
         "Title": "DfE R Shiny Standards",
-        "Version": "0.6.1",
-        "Authors@R": "c(\n    person(\"Rich\", \"Bielby\", , \"richard.bielby@education.gov.uk\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0001-9070-9969\")),\n    person(\"Charlotte\", \"Foster\", , \"charlotte.foster@education.gov.uk\", role = \"aut\"),\n    person(\"Cam\", \"Race\", , \"cameron.race@education.gov.uk\", role = \"aut\")\n  )",
+        "Version": "0.7.1",
+        "Authors@R": "c(\n    person(\"Rich\", \"Bielby\", , \"richard.bielby@education.gov.uk\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0001-9070-9969\")),\n    person(\"Charlotte\", \"Foster\", , \"charlotte.foster@education.gov.uk\", role = \"aut\"),\n    person(\"Cam\", \"Race\", , \"cameron.race@education.gov.uk\", role = \"aut\"),\n    person(\"Menna\", \"Zayed\", , \"menna.zayed@hmrc.gov.uk\", role = \"ctb\"),\n    person(\"Jen\", \"Machin\", , \"jen.machin@education.gov.uk\", role = \"ctb\"),\n    person(\"Jake\", \"Tufts\", , \"jake.tufts@education.gov.uk\", role = \"ctb\"),\n    person(\"Damon\", \"Ying\", , \"damon.yong@education.gov.uk\", role = \"ctb\")\n  )",
         "Description": "R package containing preferred methods for creating official\n    DfE R-Shiny dashboards.",
         "License": "GPL (>= 3)",
         "URL": "https://dfe-analytical-services.github.io/dfeshiny/\nhttps://www.github.com/dfe-analytical-services/dfeshiny/",
         "Depends": "R (>= 4.1.0)",
-        "Imports": "dplyr,\ncheckmate,\nchromote,\nglue,\nhtmltools,\nlifecycle,\nlubridate,\nmagrittr,\nshiny,\nshinyGovstyle (>= 0.2.0),\nshinyjs,\nstringr,\nstyler,\nxfun,\nreadr",
-        "Suggests": "devtools,\ndiffviewer,\nknitr,\nrmarkdown,\nshinytest2,\nspelling,\ntestthat (>= 3.0.0)",
+        "Imports": "dplyr,\ncheckmate,\nchromote,\nglue,\nhtmltools,\nlifecycle,\nlubridate,\nmagrittr,\nshiny,\nshinyGovstyle (>= 0.3.0),\nshinyjs,\nstringr,\nstyler,\nxfun,\nreadr",
+        "Suggests": "cyclocomp,\ndevtools,\ndiffviewer,\nknitr,\nlintr,\nrmarkdown,\nshinytest2,\nspelling,\ntestthat (>= 3.0.0)",
         "VignetteBuilder": "knitr",
         "Config/testthat/edition": "3",
         "Encoding": "UTF-8",
-        "Language": "en-US",
+        "Language": "en-GB",
         "LazyData": "true",
         "Roxygen": "list(markdown = TRUE)",
-        "RoxygenNote": "7.3.3",
-        "Author": "Rich Bielby [aut, cre] (ORCID: <https://orcid.org/0000-0001-9070-9969>),\n  Charlotte Foster [aut],\n  Cam Race [aut]",
+        "Config/roxygen2/version": "8.0.0",
+        "Author": "Rich Bielby [aut, cre] (ORCID: <https://orcid.org/0000-0001-9070-9969>),\n  Charlotte Foster [aut],\n  Cam Race [aut],\n  Menna Zayed [ctb],\n  Jen Machin [ctb],\n  Jake Tufts [ctb],\n  Damon Ying [ctb]",
         "Maintainer": "Rich Bielby <richard.bielby@education.gov.uk>",
-        "Built": "R 4.5.3; ; 2026-06-01 11:50:41 UTC; windows",
+        "Built": "R 4.5.3; ; 2026-12-09 14:12:50 UTC; windows",
         "RemoteType": "github",
-        "Remotes": "dfe-analytical-services/shinyGovstyle",
         "RemoteHost": "api.github.com",
         "RemoteUsername": "dfe-analytical-services",
         "RemoteRepo": "dfeshiny",
         "RemoteRef": "main",
-        "RemoteSha": "5e8c889068e5bc23b074e12310417fc549a826a7",
+        "RemoteSha": "d984606b7e6b34ec3762f788ca02c71be08ec65c",
         "GithubHost": "api.github.com",
         "GithubRepo": "dfeshiny",
         "GithubUsername": "dfe-analytical-services",
         "GithubRef": "main",
-        "GithubSHA1": "5e8c889068e5bc23b074e12310417fc549a826a7"
+        "GithubSHA1": "d984606b7e6b34ec3762f788ca02c71be08ec65c"
       }
     },
     "diffobj": {
@@ -5557,7 +5556,7 @@
       "checksum": "dc21cf953d2a2a5bc3e773a6424aca5a"
     },
     ".Rprofile": {
-      "checksum": "1a418b0ad65565b6390d65efe520a786"
+      "checksum": "6688c387ed19ac7efb05fa79b53113fc"
     },
     "data/1_pupil_teacher_numbers_2026-04-23.parquet": {
       "checksum": "51d8854903af6eaf58412f152dce9614"
@@ -5611,7 +5610,7 @@
       "checksum": "30d899366b7819b6d684dde85f2bc8c6"
     },
     "renv.lock": {
-      "checksum": "8250b2937cd9abcb1610ef646695cb56"
+      "checksum": "daa9590a166c4877f4b0d83c943e35d2"
     },
     "server.R": {
       "checksum": "f5e6052672e87b09cc10552aafe5be48"
