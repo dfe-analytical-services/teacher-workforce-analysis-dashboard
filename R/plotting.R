@@ -626,7 +626,13 @@ plot_drivers_waterfall <- function(df_raw) {
     # Colour palette
     scale_fill_manual(
       values = c(increase = "#28A197", decrease = "#F46A25", total = "#12436D"),
-      guide = "none"
+      breaks = c("total", "increase", "decrease"),
+      labels = c(
+        total = "PGITT trainee need",
+        increase = "Driver increases need",
+        decrease = "Driver decreases need"
+      ),
+      name = NULL
     ) +
     # Y axis formatting
     scale_y_continuous(
@@ -650,7 +656,9 @@ plot_drivers_waterfall <- function(df_raw) {
         size = 13,
         margin = margin(t = 6),
         lineheight = 0.95
-      )
+      ),
+      legend.position = "bottom",
+      legend.text = element_text(size = 13)
     ) +
     # Apply title
     ggplot2::labs(title = plot_title)

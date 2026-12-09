@@ -220,13 +220,16 @@ server <- function(input, output, session) {
     if (for_download) {
       p <- p +
         theme(
-          text = element_text(size = 32),
-          axis.title.x = element_text(size = 40),
-          axis.title.y.left = element_text(size = 40),
-          axis.title.y.right = element_text(size = 40),
-          axis.text.x = element_text(size = 32),
-          axis.text.y = element_text(size = 32),
-          legend.text = element_text(size = 32),
+          text = element_text(size = 18),
+          axis.title.x = element_text(size = 20),
+          axis.title.y.left = element_text(size = 20),
+          axis.title.y.right = element_text(size = 20),
+          axis.text.x = element_text(size = 18),
+          # The base plot sets side-specific y text, which takes precedence
+          # over axis.text.y, so size must be set on each side explicitly
+          axis.text.y.left = element_text(size = 18),
+          axis.text.y.right = element_text(size = 18),
+          legend.text = element_text(size = 18),
 
           # Set white background for downloads - prevents issue
           # with devices not rendering the transparent bg properly
@@ -727,6 +730,8 @@ server <- function(input, output, session) {
           plot.title = ggplot2::element_text(size = 38, face = "bold"),
           axis.title.y = ggplot2::element_text(size = 30),
           axis.text.y = ggplot2::element_text(size = 26),
+          legend.text = ggplot2::element_text(size = 26),
+          legend.key.size = ggplot2::unit(1.2, "cm"),
 
           # Tighten spacing between wrapped lines and reduce top margin
           axis.text.x = ggplot2::element_text(
