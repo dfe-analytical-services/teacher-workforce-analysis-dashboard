@@ -6,10 +6,33 @@
 # --------------------------------------------------------------------------------------
 
 # --------------------------------------------------------------------------------------
-# Calculate change in pupil and teacher numbers between 2024/25 and 2027/28
+# Date and academic year formatting
 # --------------------------------------------------------------------------------------
 
-# Filters the input dataset to 2024 and 2027, orders by year, and
+# Academic year label from a start year, e.g. 2026 -> "2026/27".
+# Use sep = "-" for the URL/file name style, e.g. "2026-27".
+academic_year_label <- function(start_year, sep = "/") {
+  start_year <- as.integer(start_year)
+  paste0(start_year, sep, sprintf("%02d", (start_year + 1L) %% 100L))
+}
+
+# Convert a "yyyy-mm-dd" date to the d/m/yyyy format used in the dashboard,
+# e.g. "2026-04-23" -> "23/4/2026"
+format_dashboard_date <- function(date) {
+  date <- as.Date(date)
+  paste(
+    as.integer(format(date, "%d")),
+    as.integer(format(date, "%m")),
+    format(date, "%Y"),
+    sep = "/"
+  )
+}
+
+# --------------------------------------------------------------------------------------
+# Calculate change in pupil and teacher numbers between two start years
+# --------------------------------------------------------------------------------------
+
+# Filters the input dataset to from_year and to_year, orders by year, and
 # calculates absolute and percentage changes in pupil and teacher numbers.
 #
 # param: df A data frame containing pupil and teacher numbers by start year.
@@ -19,6 +42,8 @@
 #   - teacher_numbers
 #   - phase (e.g. "Primary"/"Secondary"), carried through unchanged so
 #     downstream summary text can reference it.
+# param: from_year Start year to compare from (e.g. the last census year)
+# param: to_year Start year to compare to (e.g. the final projection year)
 #
 # return: A data frame with additional columns:
 #   - pupil_diff
@@ -27,13 +52,13 @@
 #   - teacher_pct
 #
 # example:
-# calc_pt_change_24_to_27(df)
+# calc_pt_change(df, from_year = 2024, to_year = 2027)
 # --------------------------------------------------------------------------------------
 
-calc_pt_change_24_to_27 <- function(df) {
-  # Error if 2024 or 2027 data is missing
+calc_pt_change <- function(df, from_year, to_year) {
+  # Error if either comparison year is missing
 
-  required_years <- c(2024, 2027)
+  required_years <- c(from_year, to_year)
   years_present <- sort(unique(df$start_year))
 
   if (!all(required_years %in% years_present)) {
@@ -42,14 +67,14 @@ calc_pt_change_24_to_27 <- function(df) {
     stop(
       "Missing required start_year(s): ",
       paste(missing_years, collapse = ", "),
-      ". Data for both 2024 and 2027 is required.",
+      ". Data for both ", from_year, " and ", to_year, " is required.",
       call. = FALSE
     )
   }
 
   df %>%
     # Keep only start years of interest
-    dplyr::filter(start_year %in% c(2024, 2027)) %>%
+    dplyr::filter(start_year %in% required_years) %>%
     # Ensure correct ordering for lag calculations
     dplyr::arrange(start_year) %>%
     # Calculate absolute and percentage changes
@@ -62,14 +87,14 @@ calc_pt_change_24_to_27 <- function(df) {
 }
 
 # --------------------------------------------------------------------------------------
-# Build summary text for change in pupil and teacher numbers between 2024/25 and 2027/28
+# Build summary text for change in pupil and teacher numbers between two years
 # --------------------------------------------------------------------------------------
 
-# Takes a data frame of changes (as produced by `calc_pt_change_24_to_27`)
+# Takes a data frame of changes (as produced by `calc_pt_change`)
 # and returns a human-readable summary sentence describing projected
-# changes between 2024/25 and 2027/28.
+# changes between the earlier and later start year in the data.
 #
-# param: df_change A data frame containing change metrics for 2024 and 2027.
+# param: df_change A data frame containing change metrics for two start years.
 #   Must include a `phase` column (e.g. "Primary"/"Secondary"), which is
 #   used to describe the pupils as "primary pupils" or "secondary pupils"
 #   in the summary sentence.
@@ -81,8 +106,11 @@ calc_pt_change_24_to_27 <- function(df) {
 # --------------------------------------------------------------------------------------
 
 build_pupil_teacher_summary <- function(df_change) {
-  # Extract the 2027 row (where differences are defined)
-  df_27 <- df_change[df_change$start_year == 2027, ]
+  from_year <- min(df_change$start_year)
+  to_year <- max(df_change$start_year)
+
+  # Extract the later row (where differences are defined)
+  df_27 <- df_change[df_change$start_year == to_year, ]
 
   # Determine directional wording for changes
   pupil_dir <- if (df_27$pupil_diff > 0) "more" else "fewer"
@@ -115,7 +143,8 @@ build_pupil_teacher_summary <- function(df_change) {
       dfeR::round_five_up(df_27$teacher_pct, dp = 1)
     ),
     ") ",
-    "in 2027/28 compared to 2024/25."
+    "in ", academic_year_label(to_year),
+    " compared to ", academic_year_label(from_year), "."
   )
 }
 
@@ -188,6 +217,7 @@ build_pgitt_need_ts_title <- function(df) {
 # --------------------------------------------------------------------------------------
 
 build_drivers_table_title <- function(df) {
+  need_years <- sub(" PGITT need$", "", drivers_need_labels(df$driver))
   phase_val <- unique(df$phase)[1]
   subject_val <- unique(df$subject)[1]
 
@@ -200,8 +230,42 @@ build_drivers_table_title <- function(df) {
 
   paste0(
     title_prefix,
-    " PGITT trainee need: 2026/27 vs 2025/26"
+    " PGITT trainee need: ",
+    need_years[["current"]],
+    " vs ",
+    need_years[["previous"]]
   )
+}
+
+# --------------------------------------------------------------------------------------
+# Identify the previous and current PGITT need rows in the drivers analysis
+# --------------------------------------------------------------------------------------
+#
+# The drivers data has one row for last year's and one for this year's PGITT
+# need, labelled e.g. "2025/26 PGITT need" and "2026/27 PGITT need". Deriving
+# them from the data means the labels don't need updating each publication.
+#
+# param: drivers A character vector of driver names
+#
+# return: A named character vector with elements "previous" and "current"
+# --------------------------------------------------------------------------------------
+
+drivers_need_labels <- function(drivers) {
+  labels <- sort(unique(grep(
+    "^\\d{4}/\\d{2} PGITT need$",
+    as.character(drivers),
+    value = TRUE
+  )))
+
+  if (length(labels) != 2) {
+    stop(
+      "Expected exactly two 'yyyy/yy PGITT need' drivers, found: ",
+      paste(labels, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  c(previous = labels[1], current = labels[2])
 }
 
 # --------------------------------------------------------------------------------------
@@ -258,10 +322,305 @@ build_flow_traj_title <- function(df) {
 }
 
 # --------------------------------------------------------------------------------------
+# Number of decimal places / label accuracy for SWC measure percentages
+# --------------------------------------------------------------------------------------
+#
+# Vacancy rates are much smaller than entrant and leaver rates (well under 1%),
+# so are shown to 2 decimal places of a percentage (accuracy 0.01). Entrant and
+# leaver rates are shown to 1 decimal place (accuracy 0.1).
+#
+# param: measure A character string, one of the values in swc_measure_names
+#
+# return: A single number suitable for the `accuracy` argument of
+#         scales::label_percent()
+#
+# --------------------------------------------------------------------------------------
+
+swc_percent_accuracy <- function(measure) {
+  measure <- as.character(measure)[1]
+
+  if (identical(measure, swc_measure_names[["vacancies"]])) {
+    0.01
+  } else if (measure %in% itt_measure_names) {
+    # Initial Teacher Training Census and performance profiles percentages are published as whole numbers
+    1
+  } else {
+    0.1
+  }
+}
+
+# --------------------------------------------------------------------------------------
+# Data source for a measure shown on the SWC style tabs
+# --------------------------------------------------------------------------------------
+#
+# Teacher training and recruitment measures come from the Initial Teacher Training Census or Initial Teacher Training Performance Profiles, and teaching
+# hours come from the teacher workforce model (TWM); all other measures come from
+# the School Workforce Census (SWC).
+#
+# param: measure A character string, a measure name
+#
+# return: A character string naming the data source, e.g. for chart captions
+#
+# --------------------------------------------------------------------------------------
+
+swc_data_source <- function(measure) {
+  measure <- as.character(measure)[1]
+
+  if (measure %in% names(itt_measure_sources)) {
+    itt_measure_sources[[measure]]
+  } else if (identical(measure, swc_subject_measure_names[["teaching_hours"]])) {
+    twm_source
+  } else {
+    "School Workforce Census (SWC)"
+  }
+}
+
+# --------------------------------------------------------------------------------------
+# Subject choices for each measure
+# --------------------------------------------------------------------------------------
+#
+# Each measure can have its own list of subjects. The overall figure
+# (swc_subject_overall, 'All subjects') is listed first, followed by the other
+# subjects alphabetically.
+#
+# param: data Long-format data with columns measure and breakdown
+# param: measures A character vector of measure names
+#
+# return: A named list, with measure names as names and the subject choices for
+#         that measure as values
+#
+# --------------------------------------------------------------------------------------
+
+swc_breakdown_choices_by_measure <- function(data, measures) {
+  lapply(
+    stats::setNames(measures, measures),
+    function(m) {
+      subjects <- unique(as.character(data$breakdown[data$measure == m]))
+      c(
+        intersect(swc_subject_overall, subjects),
+        sort(setdiff(subjects, swc_subject_overall))
+      )
+    }
+  )
+}
+
+# --------------------------------------------------------------------------------------
+# Link to a data source, opening in a new tab
+# --------------------------------------------------------------------------------------
+#
+# param: text Link text
+# param: url Link address
+#
+# return: An HTML anchor tag
+#
+# --------------------------------------------------------------------------------------
+
+source_link <- function(text, url) {
+  tags$a(text, href = url, target = "_blank", rel = "noopener noreferrer")
+}
+
+# --------------------------------------------------------------------------------------
+# Convert the selected filter options to the measure name used in the SWC data
+# --------------------------------------------------------------------------------------
+#
+# The two pupil to teacher ratio measures share one option in the measure filter
+# (swc_ptr_label). The teacher type filter then picks which dataset is used.
+# All other measures are returned unchanged.
+#
+# param: measure A character string, the option selected in the measure filter
+# param: teacher_type A character string, the option selected in the teacher type
+#        filter (a name of swc_ptr_teacher_types). Only used for the pupil to
+#        teacher ratio
+#
+# return: A character string, a value in swc_measure_names
+#
+# --------------------------------------------------------------------------------------
+
+swc_resolve_measure <- function(measure, teacher_type = NULL) {
+  if (identical(as.character(measure), swc_ptr_label)) {
+    if (is.null(teacher_type) || !teacher_type %in% names(swc_ptr_teacher_types)) {
+      stop("swc_resolve_measure(): `teacher_type` must be one of: ", toString(names(swc_ptr_teacher_types)))
+    }
+    return(unname(swc_ptr_teacher_types[[teacher_type]]))
+  }
+  as.character(measure)
+}
+
+# --------------------------------------------------------------------------------------
+# Is an SWC measure a ratio (pupils per teacher) rather than a percentage rate?
+# --------------------------------------------------------------------------------------
+#
+# param: measure A character string, one of the values in swc_measure_names
+#
+# return: TRUE for the pupil to teacher ratio measures, otherwise FALSE
+#
+# --------------------------------------------------------------------------------------
+
+swc_is_ratio <- function(measure) {
+  as.character(measure)[1] %in% swc_ratio_measures
+}
+
+# --------------------------------------------------------------------------------------
+# Type of value for an SWC measure: "rate", "ratio" or "count"
+# --------------------------------------------------------------------------------------
+#
+# - rate: stored as a proportion and shown as a percentage
+# - ratio: pupils per teacher
+# - count: a headcount
+#
+# param: measure A character string, one of the SWC measure names
+#
+# return: One of "rate", "ratio" or "count"
+#
+# --------------------------------------------------------------------------------------
+
+swc_value_type <- function(measure) {
+  measure <- as.character(measure)[1]
+
+  if (measure %in% swc_ratio_measures) {
+    "ratio"
+  } else if (measure %in% swc_count_measures) {
+    "count"
+  } else {
+    "rate"
+  }
+}
+
+# --------------------------------------------------------------------------------------
+# Number of decimal places shown for an SWC measure
+# --------------------------------------------------------------------------------------
+#
+# Vacancy rates are shown to 2 dp of a percentage, counts to 0 dp, and all other
+# rates and ratios to 1 dp.
+#
+# --------------------------------------------------------------------------------------
+
+swc_value_digits <- function(measure) {
+  if (swc_value_type(measure) == "count") {
+    0
+  } else if (identical(as.character(measure)[1], swc_subject_measure_names[["teachers_per_1000"]])) {
+    # Some subjects have fewer than 0.1 teachers per 1,000 pupils
+    2
+  } else if (swc_value_type(measure) == "rate" && swc_percent_accuracy(measure) == 1) {
+    0
+  } else if (swc_percent_accuracy(measure) == 0.01) {
+    2
+  } else {
+    1
+  }
+}
+
+# --------------------------------------------------------------------------------------
+# Axis titles for SWC charts
+# --------------------------------------------------------------------------------------
+#
+# The percentage of teachers still in service after qualifying is reported by
+# the academic year in which teachers qualified, so has its own x axis title.
+# Rates have "(%)" added to the y axis title; ratios and counts use the
+# measure name alone.
+#
+# --------------------------------------------------------------------------------------
+
+swc_x_axis_title <- function(measure) {
+  measure <- as.character(measure)[1]
+
+  if (identical(measure, swc_quality_measure_names[["in_service"]])) {
+    "Academic year of qualification"
+  } else if (identical(measure, itt_measure_names[["qts_teaching"]])) {
+    # Initial Teacher Training Performance Profiles report trainees by the year they trained
+    "Academic year of training"
+  } else {
+    "Academic year"
+  }
+}
+
+swc_y_axis_title <- function(measure) {
+  # The full measure name is too long to fit along the y axis
+  if (identical(as.character(measure)[1], itt_measure_names[["qts_teaching"]])) {
+    "Achieved QTS and teaching (%)"
+  } else if (swc_value_type(measure) == "rate") {
+    paste0(as.character(measure)[1], " (%)")
+  } else {
+    as.character(measure)[1]
+  }
+}
+
+# --------------------------------------------------------------------------------------
+# Value labelling function for an SWC measure
+# --------------------------------------------------------------------------------------
+#
+# Returns a function which formats values for chart axes and hover labels:
+# percentages for rates (e.g. 0.056 -> "5.6%") and numbers to 1 decimal place
+# for ratios (e.g. 17.3 -> "17.3").
+#
+# param: measure A character string, one of the values in swc_measure_names
+#
+# return: A function suitable for use as a ggplot2 `labels` argument
+#
+# --------------------------------------------------------------------------------------
+
+swc_value_labeller <- function(measure) {
+  switch(swc_value_type(measure),
+    ratio = scales::label_number(accuracy = 10^-swc_value_digits(measure)),
+    count = scales::label_comma(accuracy = 1),
+    scales::label_percent(accuracy = swc_percent_accuracy(measure))
+  )
+}
+
+# --------------------------------------------------------------------------------------
+# Build dynamic title for SWC measures outputs
+# --------------------------------------------------------------------------------------
+#
+# Takes a filtered SWC measures data frame and returns a character string
+# describing the selected measure and the academic year range covered.
+#
+# Generates the title displayed in the chart and above the table
+# on the School Workforce Census measures tab
+#
+# param: df A data frame containing at least the following columns:
+#           - measure
+#           - start_year
+#           - academic_year
+#
+# param: breakdown_label Optional character string naming the selected
+#        breakdown (e.g. subject) to include in the title
+#
+# return: A single character string suitable for use as a plot title
+#
+# --------------------------------------------------------------------------------------
+
+build_swc_measure_title <- function(df, breakdown_label = NULL) {
+  # Defensive checks
+  required_cols <- c("measure", "start_year", "academic_year")
+  missing_cols <- setdiff(required_cols, names(df))
+
+  if (length(missing_cols) > 0) {
+    stop(
+      "build_swc_measure_title(): data frame is missing required columns: ",
+      paste(missing_cols, collapse = ", ")
+    )
+  }
+
+  measure_val <- as.character(unique(df$measure))[1]
+
+  first_year <- df$academic_year[which.min(df$start_year)]
+  last_year <- df$academic_year[which.max(df$start_year)]
+
+  # Optionally name the selected breakdown, e.g. the selected subject
+  measure_label <- if (is.null(breakdown_label)) {
+    measure_val
+  } else {
+    paste0(measure_val, ": ", breakdown_label)
+  }
+
+  paste0(measure_label, ", ", first_year, " to ", last_year)
+}
+
+# --------------------------------------------------------------------------------------
 # Create tabbed output panel with optional chart, table, and download tabs
 # --------------------------------------------------------------------------------------
 #
-# Generates a Shiny `tabsetPanel` containing up to three tabs:
+# Generates a bslib `navset_tab` containing up to three tabs:
 # "Chart", "Table", and "Download".
 #
 # Tabs are only included when the corresponding output object is supplied.
@@ -282,7 +641,7 @@ build_flow_traj_title <- function(df) {
 # param: download_output An optional Shiny UI output object to display in the
 #        "Download" tab. If NULL, the tab is omitted.
 #
-# return: A Shiny `tabsetPanel` containing the supplied tabs.
+# return: A bslib `navset_tab` containing the supplied tabs.
 #
 # example:
 # create_output_tabs(
@@ -303,15 +662,15 @@ create_output_tabs <- function(
   tabs <- Filter(
     Negate(is.null),
     list(
-      if (!is.null(chart_output)) tabPanel("Chart", chart_output),
+      if (!is.null(chart_output)) bslib::nav_panel("Chart", chart_output),
       if (!is.null(table_output)) {
-        tabPanel(
+        bslib::nav_panel(
           "Table",
           div(style = "margin-top: 20px;", table_output)
         )
       },
       if (!is.null(download_output)) {
-        tabPanel(
+        bslib::nav_panel(
           "Download",
           div(style = "margin-top: 40px;", download_output)
         )
@@ -319,64 +678,5 @@ create_output_tabs <- function(
     )
   )
 
-  do.call(tabsetPanel, c(list(id = paste0("main_tabs_", id)), tabs))
-}
-
-# --------------------------------------------------------------------------------------
-# Styling overrides to give a wide, but capped, page width
-# --------------------------------------------------------------------------------------
-#
-# Experimental: a local adaptation of `shinyGovstyle::full_width_overrides()`
-# that caps the page at 1800px rather than allowing it to stretch to 100% of
-# the viewport width.
-#
-# This was added after updating the dashboard to align with the latest GDS
-# styling, including the addition of a GOV.UK service navigation bar and the
-# removal of the left-hand navigation panel. Without a width cap, these
-# changes made the page excessively wide on large monitors.
-#
-# It carries the same caveats as the original function: it is not well tested
-# and may cause unexpected styling issues when used alongside components from
-# other packages, so use with care.
-#
-# Returns: HTML containing CSS styling overrides.
-#
-# Example:
-# max_width_overrides()
-
-max_width_overrides <- function() {
-  shiny::tags$head(
-    shiny::tags$style(
-      shiny::HTML(
-        # Overall overrides
-        ".container-fluid { padding: 0; }",
-        # Match GOV.UK Frontend's own gutter values: 15px (mobile) and 30px
-        # (desktop). Without this, text would start flush against the viewport
-        # edge in a full-width layout, which GOV.UK Frontend normally avoids
-        # via its max-width container and auto margins.
-        # Cap at 1800px and centre with auto margins once the viewport
-        # exceeds that width, rather than stretching to 100% indefinitely.
-        # padding-left/-right are set equally so the gutter is symmetric.
-        ".govuk-width-container { max-width: 1800px; margin-left: auto; margin-right: auto; padding-left: 15px; padding-right: 15px; }",
-        paste0(
-          "@media (min-width: 641px) {",
-          " .govuk-width-container { padding-left: 30px; padding-right: 30px; } }"
-        ),
-        ".govuk-grid-row { margin-left: 0; margin-right: 0; }",
-        "[class*='govuk-grid-column-'] { padding: 0; }",
-        ".govuk-main-wrapper { padding-top: 20px; }",
-
-        # Cookie banner overrides
-        ".govuk-button-group { margin-right: 0px; }",
-
-        # Footer overrides
-        ".govuk-footer { padding: 2rem; }",
-        "html { background-color: #f3f2f1; }",
-
-        # Left content overrides
-        ".govuk-contents-box { margin-left: 0; margin-right: 0; }",
-        ".govuk-contents-box { padding: 10px; width: fit-content !important; }"
-      )
-    )
-  )
+  do.call(bslib::navset_tab, c(list(id = paste0("main_tabs_", id)), tabs))
 }

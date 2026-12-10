@@ -6,7 +6,7 @@
 # # ---------------------------------------------------------------------------------------------------------------
 
 twm_tab_panel <- function() {
-  tabPanel(
+  bslib::nav_panel(
     "Teacher demand and PGITT need",
     gov_main_layout(
       gov_row(
@@ -22,7 +22,7 @@ twm_tab_panel <- function() {
         # Tabs ---------------------------------------------------------------
         column(
           width = 12,
-          tabsetPanel(
+          bslib::navset_tab(
             id = "twm_tabsetpanels",
 
             #####################################################################
@@ -31,7 +31,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               "Introduction",
               gov_main_layout(
                 heading_text("Introduction", level = 2, size = "m"),
@@ -61,13 +61,13 @@ twm_tab_panel <- function() {
                   tags$li(
                     gov_text(
                       actionLink("link_to_pgitt_need_ts", "PGITT trainee need time series"),
-                      " shows PGITT trainee need by phase and secondary subject from 2021/22 to 2026/27."
+                      " shows PGITT trainee need by phase and secondary subject from ", pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], "."
                     )
                   ),
                   tags$li(
                     gov_text(
                       actionLink("link_to_drivers_change_1", "Drivers of change in PGITT trainee need"),
-                      " compares the 2025/26 and 2026/27 PGITT trainee need and the estimated drivers ",
+                      " compares the ", sub(" PGITT need$", "", drivers_need[["previous"]]), " and ", sub(" PGITT need$", "", drivers_need[["current"]]), " PGITT trainee need and the estimated drivers ",
                       "behind these changes."
                     )
                   ),
@@ -101,7 +101,7 @@ twm_tab_panel <- function() {
                   actionLink("link_to_user_guide_intro", "user guide"),
                   " for details of data sources."
                 ),
-                gov_text("Data last updated: 23/4/2026"),
+                gov_text(paste("Data last updated:", twm_data_updated)),
 
                 # Disclaimers text box
                 heading_text("Disclaimers and caveats", level = 3, size = "s"),
@@ -122,8 +122,8 @@ twm_tab_panel <- function() {
                       tags$li(
                         gov_text(
                           "Therefore, these data may differ slightly to that in subsequent updates to ",
-                          "the school workforce census (SWC), ITT census, and ITT performance ",
-                          "profiles data."
+                          "the School Workforce Census (SWC), Initial Teacher Training Census, and Initial Teacher Training Performance ",
+                          "Profiles data."
                         )
                       )
                     )
@@ -197,7 +197,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "teacher_demand_traj",
               "Teacher demand trajectories",
               gov_main_layout(
@@ -230,12 +230,11 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      # Reactive table title
-                      uiOutput("pupil_teacher_table_title"),
+                      # Caption is updated from the server to match the selected phase
                       govReactableOutput("pupil_teacher_table",
-                        caption = "",
+                        caption = "Pupil and teacher numbers",
                         caption_size = "s",
-                        heading_level = "h3"
+                        heading_level = 3L
                       )
                     ),
 
@@ -379,7 +378,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "pgitt_need_calc",
               "PGITT trainee need calculation",
               gov_main_layout(
@@ -439,8 +438,8 @@ twm_tab_panel <- function() {
                     tags$ul(
                       tags$li(
                         gov_text(
-                          "The model assumes that the current number of teachers from the latest school workforce ",
-                          "census (2024/25) are sufficient to meet current pupil demand."
+                          "The model assumes that the current number of teachers from the latest School Workforce ",
+                          "Census (2024/25) are sufficient to meet current pupil demand."
                         )
                       ),
                       tags$li(
@@ -530,7 +529,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "pgitt_need_ts",
               "PGITT trainee need time series",
               gov_main_layout(
@@ -539,7 +538,7 @@ twm_tab_panel <- function() {
                 ),
                 gov_text(
                   "PGITT trainee need by phase and secondary subject, and how this has changed over time from ",
-                  "2021/22 to 2026/27, as estimated by the teacher workforce model."
+                  pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], ", as estimated by the teacher workforce model."
                 ),
                 bslib::layout_columns(
                   col_widths = bslib::breakpoints(md = c(12, 12), lg = c(8, 4)),
@@ -560,10 +559,10 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      uiOutput("pgitt_need_ts_title_ui"),
+                      # Caption is updated from the server to match the selected filters
                       govReactableOutput("pgitt_need_timeseries_table",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
+                        caption = "PGITT trainee need time series",
+                        caption_size = "s", heading_level = 3L
                       )
                     ),
 
@@ -672,7 +671,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "drivers_change",
               "Drivers of change in PGITT trainee need",
               gov_main_layout(
@@ -680,7 +679,7 @@ twm_tab_panel <- function() {
                   level = 2, size = "m"
                 ),
                 gov_text(
-                  "Comparison of the 2025/26 and 2026/27 PGITT trainee need and the ",
+                  "Comparison of the ", sub(" PGITT need$", "", drivers_need[["previous"]]), " and ", sub(" PGITT need$", "", drivers_need[["current"]]), " PGITT trainee need and the ",
                   "estimated drivers behind these changes."
                 ),
                 bslib::layout_columns(
@@ -700,15 +699,14 @@ twm_tab_panel <- function() {
                     ),
                     # Mini tab 2 - table
                     table_output = div(
-                      # Reactive table title
-                      uiOutput("drivers_table_1_heading"),
+                      # Caption is updated from the server to match the selected filters
                       govReactableOutput("table_pgitt_need_diff",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
+                        caption = "Change in PGITT trainee need",
+                        caption_size = "s", heading_level = 3L
                       ),
                       govReactableOutput("table_drivers_breakdown",
                         caption = "Drivers of change in PGITT trainee need",
-                        caption_size = "s", heading_level = "h3"
+                        caption_size = "s", heading_level = 3L
                       )
                     ),
 
@@ -886,7 +884,7 @@ twm_tab_panel <- function() {
                         strong("Under-supply adjustment: "),
                         "This accounts for potential supply shortfalls between 2024/25 (the most recent SWC) and 2026/27, ",
                         "reflecting recruitment impacts from the two ITT cycles prior to 2026/27. ",
-                        "These are ITT cycles that have already occurred but are yet to be reflected in the school workforce census. ",
+                        "These are ITT cycles that have already occurred but are yet to be reflected in the School Workforce Census. ",
                         "If a shortfall is estimated, the model assumes additional teachers will need to be recruited via PGITT to correct it. ",
                         "The model accounts for ITT recruitment, teacher retention, and other recruitment routes (e.g., returners). ",
                         "This holistic assessment means the impact of missing historical PGITT trainee need may be offset by wider ",
@@ -912,7 +910,7 @@ twm_tab_panel <- function() {
 
             #####################################################################
 
-            tabPanel(
+            bslib::nav_panel(
               id = "flow_traj",
               "Flow trajectories",
               gov_main_layout(
@@ -940,15 +938,18 @@ twm_tab_panel <- function() {
 
                     # Mini tab 2 - table
                     table_output = div(
-                      uiOutput("flow_traj_title_table_ui"),
-                      gov_text(
-                        tags$small("This table shows the latest data which relates to the April 2026 publication.
-                             This was the latest data availability at this point in time but this data may differ
-                               to the latest school workforce census data.")
-                      ),
+                      # Caption is updated from the server to match the selected filters
                       govReactableOutput("table_flow_trajectories",
-                        caption = "",
-                        caption_size = "s", heading_level = "h3"
+                        caption = "Flow trajectories",
+                        caption_size = "s", heading_level = 3L
+                      ),
+                      gov_text(
+                        tags$small(paste0(
+                          "This table shows the latest data which relates to the ",
+                          format(as.Date(twm_data_date), "%B %Y"),
+                          " publication. This was the latest data availability at this point in time ",
+                          "but this data may differ to the latest School Workforce Census data."
+                        ))
                       )
                     ),
 
@@ -1064,7 +1065,7 @@ twm_tab_panel <- function() {
                     ),
                     gov_text(
                       "Returners are teachers who enter service in the English state-funded schools sector, ",
-                      "and are recorded within the school workforce census as having worked in the ",
+                      "and are recorded within the School Workforce Census as having worked in the ",
                       "state-funded sector before."
                     ),
                     gov_text(

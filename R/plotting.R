@@ -78,7 +78,8 @@ plot_pupil_teacher_timeseries <- function(
   pupils_axis_name <- paste(phase, "pupil numbers (FTE)")
   teachers_axis_name <- paste(phase, "teacher numbers (FTE)")
 
-  last_census_year <- 2024
+  # Last census year is the final non-projected year in the data
+  last_census_year <- max(df$start_year[df$projection != "Yes"], na.rm = TRUE)
 
   # Axis-lock settings
   use_axis_lock <- !is.null(axis_lock)
@@ -477,12 +478,13 @@ plot_pgitt_need_timeseries <- function(df) {
 
 plot_drivers_waterfall <- function(df_raw) {
   # Labels used to identify the first and last bars in the waterfall chart
-  start_label <- "2025/26 PGITT need"
-  end_label <- "2026/27 PGITT need"
+  need_labels <- drivers_need_labels(df_raw$driver)
+  start_label <- need_labels[["previous"]]
+  end_label <- need_labels[["current"]]
 
   # Definitions for each driver (shown inside tooltip)
   defs <- c(
-    "2025/26 PGITT need" = "Last year’s PGITT trainee need.",
+    "Last year’s PGITT trainee need.",
     "Demand growth YOY" = "Change in teacher demand growth driven by pupil projections. Orange = lower demand growth; Green = higher demand growth.",
     "Leavers" = "Teachers leaving the sector between years. Fewer forecasted leavers this year means fewer PGITT trainees needed to replace them, i.e. lower PGITT trainee need. Orange = fewer leavers; Green = more leavers.",
     "Working hour losses" = "Reduction in working hours for individual teachers between years. Fewer forecasted working hour losses means fewer PGITT trainees needed to replace them, i.e. lower PGITT trainee need.  Orange = fewer hours lost; Green = more hours lost.",
@@ -491,8 +493,9 @@ plot_drivers_waterfall <- function(df_raw) {
     "NQEs from other sources" = "Newly qualified entrants not from PGITT (e.g., UGITT, AO, devolved nations, overseas recognition). Orange = more expected; Green = fewer expected.",
     "ITT-NQE conversion rate" = "Adjustment accounting for trainees not completing ITT, not entering employment post-ITT, and NQEs that are not employed full-time. Orange = more favourable conversion; Green = less favourable conversion.",
     "Under-supply adjustment" = "Adjustment countering estimated undersupply where relevant resulting from previous two ITT cycles.  Orange = smaller adjustment. Green = larger adjustment. No bar = no adjustment needed.",
-    "2026/27 PGITT need" = "This year’s PGITT trainee need."
+    "This year’s PGITT trainee need."
   )
+  names(defs)[c(1, length(defs))] <- c(start_label, end_label)
 
   # Data preparation
   df <- df_raw %>%
@@ -568,7 +571,10 @@ plot_drivers_waterfall <- function(df_raw) {
   plot_title <- paste0(
     "Drivers of change in ",
     title_prefix,
-    " PGITT need: 2026/27 vs 2025/26"
+    " PGITT need: ",
+    sub(" PGITT need$", "", end_label),
+    " vs ",
+    sub(" PGITT need$", "", start_label)
   )
 
   # Build the interactive waterfall chart
@@ -620,7 +626,13 @@ plot_drivers_waterfall <- function(df_raw) {
     # Colour palette
     scale_fill_manual(
       values = c(increase = "#28A197", decrease = "#F46A25", total = "#12436D"),
-      guide = "none"
+      breaks = c("total", "increase", "decrease"),
+      labels = c(
+        total = "PGITT trainee need",
+        increase = "Driver increases need",
+        decrease = "Driver decreases need"
+      ),
+      name = NULL
     ) +
     # Y axis formatting
     scale_y_continuous(
@@ -644,7 +656,9 @@ plot_drivers_waterfall <- function(df_raw) {
         size = 13,
         margin = margin(t = 6),
         lineheight = 0.95
-      )
+      ),
+      legend.position = "bottom",
+      legend.text = element_text(size = 13)
     ) +
     # Apply title
     ggplot2::labs(title = plot_title)
@@ -674,14 +688,26 @@ plot_flow_trajectories <- function(df) {
     "Under 55 leaver rate"
   )
 
-  # Define per-row last census year based on publication year
+  # Publication years being compared (e.g. 2025 and 2026), oldest first
+  pub_years <- sort(unique(as.character(df$publication_year)))
+
+  # Define per-row last census year as the final historic year
+  # within each publication
   df <- df %>%
+    dplyr::group_by(publication_year) %>%
     dplyr::mutate(
-      last_census_year_row = dplyr::case_when(
-        publication_year == 2025 ~ 2023L,
-        publication_year == 2026 ~ 2024L
+      last_census_year_row = max(
+        start_year[historic_or_trajectory == "Historic"],
+        na.rm = TRUE
       )
-    )
+    ) %>%
+    dplyr::ungroup()
+
+  last_census_by_pub <- df %>%
+    dplyr::distinct(publication_year, last_census_year_row) %>%
+    {
+      stats::setNames(.$last_census_year_row, as.character(.$publication_year))
+    }
 
   # Build labels and tooltips for interactivity
   # It does not affect the plot data,
@@ -721,24 +747,24 @@ plot_flow_trajectories <- function(df) {
       # on the same line, with the flow type's first letter lowercased
       phase_or_subject = dplyr::if_else(phase == "Primary", phase, subject),
       type_lower = paste0(tolower(substr(type, 1, 1)), substr(type, 2, nchar(type))),
-      tooltip = paste(
-        academic_year,
-        paste(phase_or_subject, type_lower),
-        paste0(
-          "2025 publication value",
-          ifelse(start_year > 2023, " (trajectory)", ""),
-          ": ",
-          pub_2025
-        ),
-        paste0(
-          "2026 publication value",
-          ifelse(start_year > 2024, " (trajectory)", ""),
-          ": ",
-          pub_2026
-        ),
-        sep = "\n"
-      )
-    ) %>%
+      tooltip = paste(academic_year, paste(phase_or_subject, type_lower), sep = "\n")
+    )
+
+  # One tooltip line per publication, flagging values after that
+  # publication's last census year as trajectories
+  for (yr in pub_years) {
+    tooltip_df$tooltip <- paste0(
+      tooltip_df$tooltip,
+      "\n",
+      yr,
+      " publication value",
+      ifelse(tooltip_df$start_year > last_census_by_pub[[yr]], " (trajectory)", ""),
+      ": ",
+      tooltip_df[[paste0("pub_", yr)]]
+    )
+  }
+
+  tooltip_df <- tooltip_df %>%
     dplyr::select(
       academic_year,
       phase,
@@ -902,13 +928,14 @@ plot_flow_trajectories <- function(df) {
     ) +
     scale_colour_manual(
       name = "",
-      values = c(
-        "2026" = "#12436D",
-        "2025" = "#F46A25"
+      # Latest publication in dark blue, previous in orange
+      values = stats::setNames(
+        c("#12436D", "#F46A25")[seq_along(pub_years)],
+        rev(pub_years)
       ),
-      labels = c(
-        "2026" = "2026 publication data (dotted line = trajectory)",
-        "2025" = "2025 publication data (dotted line = trajectory)"
+      labels = stats::setNames(
+        paste0(rev(pub_years), " publication data (dotted line = trajectory)"),
+        rev(pub_years)
       )
     ) +
     guides(
@@ -934,4 +961,145 @@ plot_flow_trajectories <- function(df) {
     ggplot2::labs(title = build_flow_traj_title(df))
 
   p
+}
+
+# Plot SWC measures ----------------------------------------------------------------
+
+# Plot historic School Workforce Census (SWC) measures over time, e.g. teacher
+# vacancy rates, qualified teacher entrant rates, leaver rates and pupil to
+# teacher ratios
+#
+# This function:
+# - draws one interactive line per breakdown (e.g. entrant type)
+# - shows rates on a percentage y axis and ratios and counts on a numeric y
+#   axis, all starting at zero
+# - optionally names the selected breakdown (e.g. subject) in the title
+# - states the data source (SWC) in the plot caption
+# - uses a different point shape for each line so the chart does not rely on
+#   colour alone
+#
+# Expected columns include:
+# measure, breakdown, academic_year, start_year, value
+
+plot_swc_measures <- function(df, title_breakdown = NULL) {
+  df <- df %>%
+    dplyr::mutate(breakdown = droplevels(factor(breakdown)))
+
+  measure_name <- as.character(unique(df$measure))[1]
+  value_label <- swc_value_labeller(measure_name)
+
+  # Tooltip shows the values for every breakdown in the hovered year
+  tooltip_df <- df %>%
+    dplyr::arrange(start_year, breakdown) %>%
+    dplyr::group_by(start_year) %>%
+    dplyr::summarise(
+      tooltip = paste(
+        c(
+          dplyr::first(academic_year),
+          paste0(breakdown, ": ", value_label(value))
+        ),
+        collapse = "\n"
+      ),
+      .groups = "drop"
+    )
+
+  # Ensure there's always a gridline above the highest data point
+  y_breaks <- y_breaks_with_headroom(max(df$value, na.rm = TRUE))
+
+  # Label every other year, anchored on the latest year so it is always labelled
+  years_for_axis <- df %>%
+    dplyr::pull(start_year) %>%
+    unique() %>%
+    sort() %>%
+    (\(.) .[. %% 2 == max(.) %% 2])()
+
+  axis_labels <- academic_year_labels(df, years_for_axis)
+
+  # afcharts categorical colours and distinct shapes
+  line_colours <- c(
+    "#12436D", "#28A197", "#801650", "#F46A25", "#3D3D3D", "#A285D1"
+  )
+  line_shapes <- c(16, 17, 15, 18, 4, 3)
+  n_lines <- nlevels(df$breakdown)
+
+  # The percentage of PGITT trainee need met has a reference line at 100%
+  # (need fully met), so the y axis must reach at least 100%
+  show_100_line <- identical(measure_name, itt_measure_names[["need_met"]])
+
+  if (show_100_line) {
+    y_breaks <- y_breaks_with_headroom(max(c(df$value, 1), na.rm = TRUE))
+  }
+
+  ggplot2::ggplot(
+    df,
+    ggplot2::aes(
+      x = start_year,
+      y = value,
+      colour = breakdown,
+      shape = breakdown,
+      group = breakdown
+    )
+  ) +
+    (if (show_100_line) {
+      ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "#3D3D3D")
+    }) +
+    ggplot2::geom_line(linewidth = 1) +
+    ggplot2::geom_point(size = 2.5, na.rm = TRUE) +
+
+    # Invisible interactive lines which give one tooltip per academic year
+    ggiraph::geom_vline_interactive(
+      data = tooltip_df,
+      ggplot2::aes(
+        xintercept = start_year,
+        tooltip = tooltip,
+        data_id = start_year,
+        hover_nearest = TRUE
+      ),
+      colour = "transparent",
+      linetype = "dashed",
+      linewidth = 3
+    ) +
+
+    # Theme & labels
+    afcharts::theme_af() +
+    ggplot2::xlab(swc_x_axis_title(measure_name)) +
+    ggplot2::ylab(swc_y_axis_title(measure_name)) +
+    ggplot2::theme(
+      text = element_text(size = 14),
+      axis.title.x = element_text(margin = margin(t = 12), family = "dejavu"),
+      axis.title.y = element_text(
+        angle = 90,
+        vjust = 0.5,
+        margin = margin(r = 12),
+        family = "dejavu"
+      ),
+      axis.line = element_line(linewidth = 0.75),
+      legend.position = "bottom"
+    ) +
+    ggplot2::scale_x_continuous(
+      breaks = years_for_axis,
+      labels = axis_labels
+    ) +
+    ggplot2::scale_y_continuous(
+      labels = value_label,
+      breaks = y_breaks,
+      limits = c(0, max(y_breaks)),
+      expand = ggplot2::expansion(mult = c(0, 0.02))
+    ) +
+    ggplot2::scale_colour_manual(
+      name = "",
+      values = line_colours[seq_len(n_lines)]
+    ) +
+    ggplot2::scale_shape_manual(
+      name = "",
+      values = line_shapes[seq_len(n_lines)]
+    ) +
+    ggplot2::labs(
+      title = build_swc_measure_title(df, title_breakdown),
+      caption = paste0(
+        "Source: ",
+        swc_data_source(measure_name),
+        if (show_100_line) ". Dashed line shows 100% of need met"
+      )
+    )
 }

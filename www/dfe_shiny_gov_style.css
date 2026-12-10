@@ -140,6 +140,17 @@ template. 80% works well here to reduce white space on the right hand side.*/
   }
 }
 
+/* Dashboard title in the header banner: white, centred and larger */
+.govuk-header__service-name {
+  display: block;
+  color: #ffffff;
+  font-family: "Arial", sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
 /* GOV.UK footer ----------------------------------------------------------- */
 /* footer padding */
 .govuk-footer {

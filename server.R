@@ -46,6 +46,11 @@ server <- function(input, output, session) {
         input,
         c("navlistPanel", "twm_tabsetpanels")
       )
+    } else if (input$navlistPanel == "Wider teacher supply metrics") {
+      set_bookmark_include(
+        input,
+        c("navlistPanel", "wider_metrics_tabsetpanels")
+      )
     } else {
       set_bookmark_include(
         input,
@@ -61,10 +66,10 @@ server <- function(input, output, session) {
   # starting tab regardless of bookmarked state.
   session$onFlushed(
     function() {
-      updateTabsetPanel(
-        session,
-        inputId = "twm_tabsetpanels",
-        selected = "Introduction"
+      bslib::nav_select(
+        "twm_tabsetpanels",
+        selected = "Introduction",
+        session = session
       )
     },
     once = TRUE
@@ -75,6 +80,16 @@ server <- function(input, output, session) {
     input_cookies = shiny::reactive(input$cookies),
     parent_session = session,
     google_analytics_key = google_analytics_key
+  )
+
+  # Close the banner as soon as a choice is made. dfeshiny only hides it once
+  # the cookie has been read back, and its own click handlers target the wrong
+  # (un-namespaced) id, so the banner stays open where cookies aren't stored,
+  # such as the Positron Viewer
+  observeEvent(
+    c(input$`cookies_banner-cookies_accept`, input$`cookies_banner-cookies_reject`),
+    shinyjs::hide("cookies_banner-cookies_main", asis = TRUE),
+    ignoreInit = TRUE
   )
 
   dfeshiny::cookies_panel_server(
@@ -93,6 +108,13 @@ server <- function(input, output, session) {
       parent_pub_name
     )
 
+    data_link <- function(text, url) {
+      sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', url, text)
+    }
+    swc_link <- data_link("School Workforce Census (SWC)", swc_publication_url)
+    itt_census_link <- data_link("Initial Teacher Training Census", itt_census_url)
+    itt_pp_link <- data_link("Initial Teacher Training Performance Profiles", itt_performance_profiles_url)
+
     df <- tibble::tribble(
       ~Tab,
       ~`Data from`,
@@ -100,20 +122,48 @@ server <- function(input, output, session) {
       ~`Data last updated`,
       "Teacher demand trajectories",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of 2026-27 postgraduate initial teacher training (PGITT) trainee need and related data’",
-      "23/4/2026",
+      paste0("Supporting information data file ‘Calculation of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate initial teacher training (PGITT) trainee need and related data’"),
+      twm_data_updated,
       "PGITT trainee need time series",
       parent_pub_link,
       "Featured table ‘PGITT trainee need time series by phase and subject’",
-      "23/4/2026",
+      twm_data_updated,
       "Drivers of change in PGITT trainee need",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of drivers of 2026-27 postgraduate ITT trainee need’",
-      "23/4/2026",
+      paste0("Supporting information data file ‘Calculation of drivers of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate ITT trainee need’"),
+      twm_data_updated,
       "Flow trajectories",
       parent_pub_link,
-      "Supporting information data file ‘Calculation of 2026-27 postgraduate initial teacher training (PGITT) trainee need and related data’ from this year’s publication (includes data from last year’s publication).",
-      "23/4/2026"
+      paste0("Supporting information data file ‘Calculation of ", academic_year_label(pgitt_need_year, sep = "-"), " postgraduate initial teacher training (PGITT) trainee need and related data’ from this year’s publication (includes data from last year’s publication)."),
+      twm_data_updated,
+      "Teacher training and recruitment",
+      itt_census_link,
+      "Number of postgraduate initial teacher training (PGITT) trainees and percentage of PGITT trainee need met charts",
+      itt_data_updated,
+      "Teacher training and recruitment",
+      itt_pp_link,
+      "Percentage of PGITT trainees that achieved QTS and were teaching in a state-funded school chart",
+      itt_data_updated,
+      "Teacher retention and turnover",
+      swc_link,
+      "Qualified teacher entrant rate, qualified teacher leaver rate and percentage of teachers still in service after qualifying charts",
+      swc_data_updated,
+      "Teacher supply and sufficiency",
+      swc_link,
+      "Pupil to teacher ratio, teacher vacancy rate and headcount of occasional teachers charts",
+      swc_data_updated,
+      "Teacher qualifications and expertise",
+      swc_link,
+      "Percentage of teachers with qualified teacher status and proportion of secondary subject hours taught by a teacher with a relevant post A level qualification (specialism rate) charts",
+      swc_data_updated,
+      "Subject-level teacher supply",
+      swc_link,
+      "Teachers per 1,000 pupils charts",
+      swc_data_updated,
+      "Subject-level teacher supply",
+      parent_pub_link,
+      "Teaching hours charts",
+      swc_data_updated
     )
 
     govReactable(
@@ -174,13 +224,16 @@ server <- function(input, output, session) {
     if (for_download) {
       p <- p +
         theme(
-          text = element_text(size = 32),
-          axis.title.x = element_text(size = 40),
-          axis.title.y.left = element_text(size = 40),
-          axis.title.y.right = element_text(size = 40),
-          axis.text.x = element_text(size = 32),
-          axis.text.y = element_text(size = 32),
-          legend.text = element_text(size = 32),
+          text = element_text(size = 18),
+          axis.title.x = element_text(size = 20),
+          axis.title.y.left = element_text(size = 20),
+          axis.title.y.right = element_text(size = 20),
+          axis.text.x = element_text(size = 18),
+          # The base plot sets side-specific y text, which takes precedence
+          # over axis.text.y, so size must be set on each side explicitly
+          axis.text.y.left = element_text(size = 18),
+          axis.text.y.right = element_text(size = 18),
+          legend.text = element_text(size = 18),
 
           # Set white background for downloads - prevents issue
           # with devices not rendering the transparent bg properly
@@ -227,11 +280,11 @@ server <- function(input, output, session) {
   # Build a reactive title for the selected school phase/subject
   # for the pupil/teacher numbers table
 
-  output$pupil_teacher_table_title <- renderUI({
-    heading_text(
-      unique(pt_data_filtered()$phase)[1],
-      level = 3,
-      size = "s"
+  observe({
+    update_reactable_caption(
+      session,
+      "pupil_teacher_table",
+      caption = unique(pt_data_filtered()$phase)[1]
     )
   })
 
@@ -314,7 +367,7 @@ server <- function(input, output, session) {
         "twm_pupil_teacher_numbers_",
         phase_clean,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
       extension <- if (input$file_type_pupil_teacher == "CSV (Up to 1 MB)") {
         ".csv"
@@ -343,7 +396,7 @@ server <- function(input, output, session) {
           ggplot2::ggsave(
             filename = tempfile(paste0(
               "twm_pupil_teacher_numbers_",
-              "2026-04-23",
+              twm_data_date,
               ".jpeg"
             )),
             plot = download_chart_pupil_teacher_data(),
@@ -359,24 +412,27 @@ server <- function(input, output, session) {
   )
 
   ## Section for pupil/teacher number blue summary box
-  ## See helper functions script for calc_pt_change_24_to_27() + build_pupil_teacher_summary() functions
+  ## See helper functions script for calc_pt_change() + build_pupil_teacher_summary() functions
 
-  # Reactive: Calculate pupil and teacher changes between 2024/25 and 2027/28
+  # Reactive: Calculate pupil and teacher changes between the last census
+  # year and the final projection year (set in global.R)
 
-  pt_change_24_to_27 <- reactive({
+  pt_change <- reactive({
     # Ensure filtered pupil/teacher data is available before proceeding
     req(pt_data_filtered())
 
-    # Apply helper function to calculate absolute and percentage changes
-    # between 2023/24 and 2027/28
-    calc_pt_change_24_to_27(pt_data_filtered())
+    calc_pt_change(
+      pt_data_filtered(),
+      from_year = pt_last_census_year,
+      to_year = pt_final_projection_year
+    )
   })
 
   # Reactive: Build summary text describing projected changes
 
   pupil_teacher_summary <- reactive({
     # Generate a human-readable summary sentence based on the calculated changes
-    build_pupil_teacher_summary(pt_change_24_to_27())
+    build_pupil_teacher_summary(pt_change())
   })
 
   # Output: Render pupil and teacher summary text in the UI
@@ -467,13 +523,14 @@ server <- function(input, output, session) {
     )
   })
 
-  # Render reactive table title as GOV.UK–styled text
-  # uiOutput() is used in the twm_tab UI to allow this to update dynamically
+  # Update the table caption to match the selected filters
 
-  # For table
-
-  output$pgitt_need_ts_title_ui <- renderUI({
-    heading_text(pgitt_need_ts_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "pgitt_need_timeseries_table",
+      caption = pgitt_need_ts_title()
+    )
   })
 
   # Table: PGITT trainee need timeseries table for app (interactive via govReactable)
@@ -572,7 +629,7 @@ server <- function(input, output, session) {
         "twm_pgitt_need_timeseries_",
         filter_select,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
 
       # Keep mapping identical to earlier block for consistency
@@ -605,7 +662,7 @@ server <- function(input, output, session) {
         # JPEG: save static ggplot.
         tmp_file <- tempfile(paste0(
           "twm_pgitt_need_timeseries_",
-          "2026-04-23",
+          twm_data_date,
           ".jpeg"
         ))
         ggplot2::ggsave(
@@ -649,8 +706,12 @@ server <- function(input, output, session) {
 
   # Render the text in heading_text format
 
-  output$drivers_table_1_heading <- renderUI({
-    heading_text(drivers_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "table_pgitt_need_diff",
+      caption = drivers_title()
+    )
   })
 
   # Plot builder for drivers analysis which adds title & larger text for downloads
@@ -673,6 +734,8 @@ server <- function(input, output, session) {
           plot.title = ggplot2::element_text(size = 38, face = "bold"),
           axis.title.y = ggplot2::element_text(size = 30),
           axis.text.y = ggplot2::element_text(size = 26),
+          legend.text = ggplot2::element_text(size = 26),
+          legend.key.size = ggplot2::unit(1.2, "cm"),
 
           # Tighten spacing between wrapped lines and reduce top margin
           axis.text.x = ggplot2::element_text(
@@ -734,8 +797,8 @@ server <- function(input, output, session) {
       dplyr::filter(
         driver %in%
           (c(
-            "2025/26 PGITT need",
-            "2026/27 PGITT need",
+            drivers_need[["previous"]],
+            drivers_need[["current"]],
             "Overall difference"
           ))
       ) %>%
@@ -754,8 +817,8 @@ server <- function(input, output, session) {
       searchable = FALSE,
       filterable = FALSE,
       right_col = c(
-        "2025/26 PGITT need",
-        "2026/27 PGITT need",
+        drivers_need[["previous"]],
+        drivers_need[["current"]],
         "Overall difference"
       ),
       highlight = TRUE,
@@ -775,8 +838,8 @@ server <- function(input, output, session) {
       dplyr::filter(
         !driver %in%
           c(
-            "2025/26 PGITT need",
-            "2026/27 PGITT need",
+            drivers_need[["previous"]],
+            drivers_need[["current"]],
             "Overall difference"
           )
       ) %>%
@@ -810,13 +873,11 @@ server <- function(input, output, session) {
     df <- drivers_filtered() %>%
       dplyr::mutate(
         driver = dplyr::recode(
-          driver,
-          "2025/26 PGITT need" = "2025/26 PGITT trainee need",
+          sub(" PGITT need$", " PGITT trainee need", driver),
           "Demand growth YOY" = "Demand growth year-on-year",
           "NTSF" = "New to state-funded sector entrants",
           "NQEs from other sources" = "Newly qualified entrants from other sources",
-          "ITT-NQE conversion rate" = "Initial teacher training - newly qualified entrant conversion rate",
-          "2026/27 PGITT need" = "2026/27 PGITT trainee need"
+          "ITT-NQE conversion rate" = "Initial teacher training - newly qualified entrant conversion rate"
         )
       ) %>%
       dplyr::rename_with(~ tools::toTitleCase(.x)) %>%
@@ -861,7 +922,7 @@ server <- function(input, output, session) {
         TRUE ~ subject_lower
       )
 
-      file_name <- paste0("twm_drivers_", filter_select, "_", "2026-04-23")
+      file_name <- paste0("twm_drivers_", filter_select, "_", twm_data_date)
 
       extension <- if (input$file_type_drivers == "CSV (Up to 1 MB)") {
         ".csv"
@@ -885,7 +946,7 @@ server <- function(input, output, session) {
         )
       } else {
         # JPEG: save static ggplot
-        tmp_file <- tempfile(paste0("twm_drivers_", "2026-04-23", ".jpeg"))
+        tmp_file <- tempfile(paste0("twm_drivers_", twm_data_date, ".jpeg"))
         ggplot2::ggsave(
           filename = tmp_file,
           plot = download_drivers_waterfall_plot(),
@@ -1013,13 +1074,14 @@ server <- function(input, output, session) {
     build_flow_traj_title(flow_filtered())
   })
 
-  # Render the reactive title as GOV.UK–styled body text
-  # uiOutput() is used in the twm_tab UI to allow this to update dynamically
+  # Update the table caption to match the selected filters
 
-  # For table
-
-  output$flow_traj_title_table_ui <- renderUI({
-    heading_text(flow_traj_title(), level = 3, size = "s")
+  observe({
+    update_reactable_caption(
+      session,
+      "table_flow_trajectories",
+      caption = flow_traj_title()
+    )
   })
 
   # Table: Flow trajectories table for app (interactive via reactable)
@@ -1027,7 +1089,7 @@ server <- function(input, output, session) {
 
   output$table_flow_trajectories <- renderGovReactable({
     df <- flow_filtered() %>%
-      filter(publication_year == 2026) %>%
+      filter(publication_year == flow_latest_publication_year) %>%
       dplyr::mutate(
         Type = dplyr::case_when(
           type == "Newly qualified entrants" ~ "NQEs",
@@ -1084,7 +1146,7 @@ server <- function(input, output, session) {
 
   download_table_flow_trajectories <- reactive({
     df <- flow_filtered() %>%
-      dplyr::filter(publication_year == 2026) %>%
+      dplyr::filter(publication_year == flow_latest_publication_year) %>%
       dplyr::select(
         Phase = phase,
         Subject = subject,
@@ -1161,7 +1223,7 @@ server <- function(input, output, session) {
         "_",
         flow_type_lower,
         "_",
-        "2026-04-23"
+        twm_data_date
       )
 
       extension <- if (input$file_type_flows == "CSV (Up to 1 MB)") {
@@ -1193,7 +1255,7 @@ server <- function(input, output, session) {
         # JPEG: save static ggplot.
         tmp_file <- tempfile(paste0(
           "twm_flow_trajectories_",
-          "2026-04-23",
+          twm_data_date,
           ".jpeg"
         ))
         ggplot2::ggsave(
@@ -1209,6 +1271,72 @@ server <- function(input, output, session) {
     }
   )
 
+  # School Workforce Census (SWC) tabs ----------------------------------------------------------------------------------
+
+  # The tabs of the Wider teacher supply metrics section all show measures over time
+  # with the same chart / table / download layout. The outputs for each are registered
+  # by swc_tab_server() (see R/swc_tab_server.R) using the matching prefix from
+  # swc_tab_panel() in the UI.
+
+  # Teacher training and recruitment: PGITT trainees and percentage of need met
+  # (Initial Teacher Training Census), and trainees that achieved QTS and were teaching
+  # (Initial Teacher Training Performance Profiles)
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "training",
+    data = itt_data,
+    file_prefix = "itt",
+    data_date = itt_data_date
+  )
+
+  # Teacher retention and turnover: entrant and leaver rates, and teachers still in
+  # service after qualifying
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "retention",
+    data = swc_retention_data
+  )
+
+  # Teacher supply and sufficiency: pupil to teacher ratios, vacancy rates and
+  # occasional teachers
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "supply",
+    data = swc_supply_data,
+    teacher_type_filter = TRUE
+  )
+
+  # Teacher qualifications and expertise: QTS, and the specialism rate for the
+  # selected subject (the subject filter only applies to the specialism rate)
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "qualifications",
+    data = swc_qualifications_data,
+    breakdown_filter = TRUE,
+    breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
+  )
+
+  # Subject-level teacher supply: teachers per 1,000 pupils and teaching hours for the
+  # selected subject (including 'All subjects'). The subjects available differ by
+  # measure, and the chart y axis scales to the selected subject
+  swc_tab_server(
+    input,
+    output,
+    session,
+    prefix = "subject",
+    data = swc_subject_data,
+    breakdown_filter = TRUE,
+    breakdown_choices_by_measure = choices_subject_breakdown_by_measure
+  )
+
   # Dashboard navigation --------------------------------------------------------------------------------------------
 
   # Adding content navigation for Teacher demand trajectories and PGITT trainee need section
@@ -1216,13 +1344,11 @@ server <- function(input, output, session) {
   # Teacher demand and PGITT need - Introduction link
 
   observeEvent(input$link_to_intro_pgitt_need, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "Teacher demand and PGITT need"
     )
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Introduction"
     )
@@ -1234,8 +1360,7 @@ server <- function(input, output, session) {
   # Teacher demand trajectories link
 
   observeEvent(input$link_to_teacher_demand_traj, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Teacher demand trajectories"
     )
@@ -1246,8 +1371,7 @@ server <- function(input, output, session) {
   # PGITT trainee need calculation link
 
   observeEvent(input$link_to_pgitt_need_calc, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "PGITT trainee need calculation"
     )
@@ -1258,8 +1382,7 @@ server <- function(input, output, session) {
   # PGITT trainee need time series link
 
   observeEvent(input$link_to_pgitt_need_ts, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "PGITT trainee need time series"
     )
@@ -1276,8 +1399,7 @@ server <- function(input, output, session) {
       input$link_to_drivers_change_2
     ),
     {
-      updateTabsetPanel(
-        session,
+      bslib::nav_select(
         "twm_tabsetpanels",
         selected = "Drivers of change in PGITT trainee need"
       )
@@ -1289,8 +1411,7 @@ server <- function(input, output, session) {
   # Flow trajectories link
 
   observeEvent(input$link_to_flow_traj, {
-    updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "twm_tabsetpanels",
       selected = "Flow trajectories"
     )
@@ -1298,11 +1419,34 @@ server <- function(input, output, session) {
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
 
+  # Wider teacher supply metrics links. Each introduction link opens the sub-tab
+  # with the same name
+
+  wider_metrics_links <- c(
+    link_to_training_metrics = "Teacher training and recruitment",
+    link_to_retention_metrics = "Teacher retention and turnover",
+    link_to_supply_metrics = "Teacher supply and sufficiency",
+    link_to_qualifications_metrics = "Teacher qualifications and expertise",
+    link_to_subject_metrics = "Subject-level teacher supply"
+  )
+
+  lapply(names(wider_metrics_links), function(link_id) {
+    observeEvent(input[[link_id]], {
+      bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+      bslib::nav_select(
+        "wider_metrics_tabsetpanels",
+        selected = wider_metrics_links[[link_id]]
+      )
+      # Force scroll to top
+      shinyjs::runjs("window.scrollTo(0, 0);")
+    })
+  })
+
   # User guide link #1
   # Within the intro tab within the Teacher demand and PGITT need panel
 
   observeEvent(input$link_to_user_guide_intro, {
-    updateTabsetPanel(session, "navlistPanel", selected = "User guide")
+    bslib::nav_select("navlistPanel", selected = "User guide")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
@@ -1311,28 +1455,39 @@ server <- function(input, output, session) {
   # Within service navigation
 
   observeEvent(input$link_to_user_guide_serv_nav, {
-    updateTabsetPanel(session, "navlistPanel", selected = "User guide")
+    bslib::nav_select("navlistPanel", selected = "User guide")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
 
 
+  # Wider teacher supply metrics link (service navigation)
+
+  observeEvent(input$link_to_wider_metrics, {
+    bslib::nav_select("navlistPanel", selected = "Wider teacher supply metrics")
+    bslib::nav_select(
+      "wider_metrics_tabsetpanels",
+      selected = "Introduction"
+    )
+    # Force scroll to top
+    shinyjs::runjs("window.scrollTo(0, 0);")
+  })
+
   # Support and feedback link
 
   observeEvent(input$link_to_support, {
-    updateTabsetPanel(session, "navlistPanel", selected = "support_panel_ui")
+    bslib::nav_select("navlistPanel", selected = "support_panel_ui")
   })
 
   # footer links -----------------------
   shiny::observeEvent(input$accessibility_footer_link, {
-    shiny::updateTabsetPanel(session, "navlistPanel", selected = "a11y_panel")
+    bslib::nav_select("navlistPanel", selected = "a11y_panel")
     # Force scroll to top
     shinyjs::runjs("window.scrollTo(0, 0);")
   })
 
   shiny::observeEvent(input$cookies_footer_link, {
-    shiny::updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "cookies_panel_ui"
     )
@@ -1341,8 +1496,7 @@ server <- function(input, output, session) {
   })
 
   shiny::observeEvent(input$support_footer_link, {
-    shiny::updateTabsetPanel(
-      session,
+    bslib::nav_select(
       "navlistPanel",
       selected = "support_panel_ui"
     )

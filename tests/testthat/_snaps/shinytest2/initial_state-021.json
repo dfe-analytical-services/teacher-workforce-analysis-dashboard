@@ -1,0 +1,747 @@
+{
+  "input": {
+    "file_type_drivers": "JPEG (Up to 500 KB)",
+    "file_type_flows": "JPEG (Up to 500 KB)",
+    "file_type_itt": "CSV (Up to 1 MB)",
+    "file_type_pgitt_need": "XLSX (Up to 1 MB)",
+    "file_type_pupil_teacher": "JPEG (Up to 500 KB)",
+    "file_type_quality": "CSV (Up to 1 MB)",
+    "file_type_subject": "CSV (Up to 1 MB)",
+    "file_type_swc": "JPEG (Up to 500 KB)",
+    "filter_flow_type": "Returners",
+    "filter_itt_measure": "Number of PGITT trainees",
+    "filter_phase": "Primary",
+    "filter_phase_drivers": "Secondary",
+    "filter_phase_flow": "Secondary",
+    "filter_phase_pgitt_need": "Primary",
+    "filter_quality_measure": "Percentage of teachers still in service after qualifying",
+    "filter_subject_breakdown": "All subjects",
+    "filter_subject_drivers": "Religious Education",
+    "filter_subject_flow": "Physics",
+    "filter_subject_measure": "Specialism rate",
+    "filter_subject_pgitt_need": "Computing",
+    "filter_swc_measure": "Qualified teacher leaver rate",
+    "filter_swc_teacher_type": "Qualified teachers only",
+    "main_tabs_drivers_analysis": "Download",
+    "main_tabs_flow_trajectories": "Chart",
+    "main_tabs_itt_measures": "Chart",
+    "main_tabs_pgitt_trainee_need": "Download",
+    "main_tabs_pupil_teacher": "Download",
+    "main_tabs_quality_measures": "Chart",
+    "main_tabs_subject_measures": "Chart",
+    "main_tabs_swc_measures": "Download",
+    "twm_tabsetpanels": "Introduction",
+    "wider_metrics_tabsetpanels": "Sufficiency metrics"
+  },
+  "output": {
+    "download_button_ui_swc": {
+      "html": "<a id=\"download_swc_measures\" class=\"shiny-download-link govuk-button\" href=\"\" target=\"_blank\" download>Download Chart Data (jpeg)<\/a>",
+      "deps": [
+        {
+          "name": "stylecss",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/css"
+          },
+          "meta": null,
+          "script": null,
+          "stylesheet": "govuk-frontend-6.6.0.min.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "width-overrides",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/css"
+          },
+          "meta": null,
+          "script": null,
+          "stylesheet": "width-overrides.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "update_page_title",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/js"
+          },
+          "meta": null,
+          "script": "update_page_title.js",
+          "stylesheet": null,
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "sr-only",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/css"
+          },
+          "meta": null,
+          "script": null,
+          "stylesheet": "sr-only.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        }
+      ]
+    },
+    "table_swc_measures": {
+      "x": {
+        "tag": {
+          "name": "Reactable",
+          "attribs": {
+            "data": {
+              "Academic year": [
+                "2010/11",
+                "2011/12",
+                "2012/13",
+                "2013/14",
+                "2014/15",
+                "2015/16",
+                "2016/17",
+                "2017/18",
+                "2018/19",
+                "2019/20",
+                "2020/21",
+                "2021/22",
+                "2022/23",
+                "2023/24"
+              ],
+              "Total": [
+                0.099,
+                0.093,
+                0.099,
+                0.103,
+                0.106,
+                0.104,
+                0.106,
+                0.099,
+                0.094,
+                0.072,
+                0.079,
+                0.095,
+                0.093,
+                0.09
+              ],
+              "Out of service": [
+                0.065,
+                0.061,
+                0.068,
+                0.072,
+                0.079,
+                0.08,
+                0.084,
+                0.08,
+                0.077,
+                0.059,
+                0.067,
+                0.085,
+                0.085,
+                0.082
+              ],
+              "Retired": [
+                0.034,
+                0.032,
+                0.031,
+                0.03,
+                0.027,
+                0.024,
+                0.022,
+                0.018,
+                0.016,
+                0.012,
+                0.012,
+                0.009,
+                0.008,
+                0.008
+              ],
+              "Deceased": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "columns": [
+              {
+                "id": "Academic year",
+                "name": "Academic year",
+                "type": "character",
+                "sortable": true,
+                "header": {
+                  "name": "button",
+                  "attribs": {
+                    "type": "button",
+                    "className": "gov-sort-button"
+                  },
+                  "children": [
+                    {
+                      "name": "span",
+                      "attribs": {
+                        "className": "gov-sort-button__label"
+                      },
+                      "children": [
+                        "Academic year"
+                      ]
+                    },
+                    {
+                      "name": "svg",
+                      "attribs": {
+                        "width": "22",
+                        "height": "22",
+                        "viewBox": "0 0 22 22",
+                        "fill": "none",
+                        "focusable": "false",
+                        "aria-hidden": "true",
+                        "xmlns": "http://www.w3.org/2000/svg",
+                        "className": "gov-sort-icon"
+                      },
+                      "children": [
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__ascending"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__descending"
+                          },
+                          "children": [
+
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "html": true,
+                "na": "NA",
+                "align": "left",
+                "headerClassName": "gov-sort-header"
+              },
+              {
+                "id": "Total",
+                "name": "Total",
+                "type": "numeric",
+                "sortable": true,
+                "header": {
+                  "name": "button",
+                  "attribs": {
+                    "type": "button",
+                    "className": "gov-sort-button"
+                  },
+                  "children": [
+                    {
+                      "name": "span",
+                      "attribs": {
+                        "className": "gov-sort-button__label"
+                      },
+                      "children": [
+                        "Total"
+                      ]
+                    },
+                    {
+                      "name": "svg",
+                      "attribs": {
+                        "width": "22",
+                        "height": "22",
+                        "viewBox": "0 0 22 22",
+                        "fill": "none",
+                        "focusable": "false",
+                        "aria-hidden": "true",
+                        "xmlns": "http://www.w3.org/2000/svg",
+                        "className": "gov-sort-icon"
+                      },
+                      "children": [
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__ascending"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__descending"
+                          },
+                          "children": [
+
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "html": true,
+                "na": "NA",
+                "align": "right",
+                "headerClassName": "gov-sort-header",
+                "format": {
+                  "cell": {
+                    "digits": 1,
+                    "percent": true
+                  },
+                  "aggregated": {
+                    "digits": 1,
+                    "percent": true
+                  }
+                }
+              },
+              {
+                "id": "Out of service",
+                "name": "Out of service",
+                "type": "numeric",
+                "sortable": true,
+                "header": {
+                  "name": "button",
+                  "attribs": {
+                    "type": "button",
+                    "className": "gov-sort-button"
+                  },
+                  "children": [
+                    {
+                      "name": "span",
+                      "attribs": {
+                        "className": "gov-sort-button__label"
+                      },
+                      "children": [
+                        "Out of service"
+                      ]
+                    },
+                    {
+                      "name": "svg",
+                      "attribs": {
+                        "width": "22",
+                        "height": "22",
+                        "viewBox": "0 0 22 22",
+                        "fill": "none",
+                        "focusable": "false",
+                        "aria-hidden": "true",
+                        "xmlns": "http://www.w3.org/2000/svg",
+                        "className": "gov-sort-icon"
+                      },
+                      "children": [
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__ascending"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__descending"
+                          },
+                          "children": [
+
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "html": true,
+                "na": "NA",
+                "align": "right",
+                "headerClassName": "gov-sort-header",
+                "format": {
+                  "cell": {
+                    "digits": 1,
+                    "percent": true
+                  },
+                  "aggregated": {
+                    "digits": 1,
+                    "percent": true
+                  }
+                }
+              },
+              {
+                "id": "Retired",
+                "name": "Retired",
+                "type": "numeric",
+                "sortable": true,
+                "header": {
+                  "name": "button",
+                  "attribs": {
+                    "type": "button",
+                    "className": "gov-sort-button"
+                  },
+                  "children": [
+                    {
+                      "name": "span",
+                      "attribs": {
+                        "className": "gov-sort-button__label"
+                      },
+                      "children": [
+                        "Retired"
+                      ]
+                    },
+                    {
+                      "name": "svg",
+                      "attribs": {
+                        "width": "22",
+                        "height": "22",
+                        "viewBox": "0 0 22 22",
+                        "fill": "none",
+                        "focusable": "false",
+                        "aria-hidden": "true",
+                        "xmlns": "http://www.w3.org/2000/svg",
+                        "className": "gov-sort-icon"
+                      },
+                      "children": [
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__ascending"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__descending"
+                          },
+                          "children": [
+
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "html": true,
+                "na": "NA",
+                "align": "right",
+                "headerClassName": "gov-sort-header",
+                "format": {
+                  "cell": {
+                    "digits": 1,
+                    "percent": true
+                  },
+                  "aggregated": {
+                    "digits": 1,
+                    "percent": true
+                  }
+                }
+              },
+              {
+                "id": "Deceased",
+                "name": "Deceased",
+                "type": "numeric",
+                "sortable": true,
+                "header": {
+                  "name": "button",
+                  "attribs": {
+                    "type": "button",
+                    "className": "gov-sort-button"
+                  },
+                  "children": [
+                    {
+                      "name": "span",
+                      "attribs": {
+                        "className": "gov-sort-button__label"
+                      },
+                      "children": [
+                        "Deceased"
+                      ]
+                    },
+                    {
+                      "name": "svg",
+                      "attribs": {
+                        "width": "22",
+                        "height": "22",
+                        "viewBox": "0 0 22 22",
+                        "fill": "none",
+                        "focusable": "false",
+                        "aria-hidden": "true",
+                        "xmlns": "http://www.w3.org/2000/svg",
+                        "className": "gov-sort-icon"
+                      },
+                      "children": [
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__none"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__ascending"
+                          },
+                          "children": [
+
+                          ]
+                        },
+                        {
+                          "name": "path",
+                          "attribs": {
+                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
+                            "fill": "currentColor",
+                            "className": "gov-sort-icon__descending"
+                          },
+                          "children": [
+
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "html": true,
+                "na": "NA",
+                "align": "right",
+                "headerClassName": "gov-sort-header",
+                "format": {
+                  "cell": {
+                    "digits": 1,
+                    "percent": true
+                  },
+                  "aggregated": {
+                    "digits": 1,
+                    "percent": true
+                  }
+                }
+              }
+            ],
+            "resizable": true,
+            "pagination": false,
+            "defaultPageSize": 10,
+            "highlight": true,
+            "borderless": true,
+            "showSortIcon": false,
+            "className": "gov-table govuk-table",
+            "language": {
+              "sortLabel": "{name}"
+            },
+            "dataKey": "211439f18c50a770e295a0ba067d9b66",
+            "static": false
+          },
+          "children": [
+
+          ]
+        },
+        "class": "reactR_markup"
+      },
+      "evals": [
+
+      ],
+      "jsHooks": [
+
+      ],
+      "deps": [
+        {
+          "name": "stylecss",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/css"
+          },
+          "meta": null,
+          "script": null,
+          "stylesheet": "govuk-frontend-6.6.0.min.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "width-overrides",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/css"
+          },
+          "meta": null,
+          "script": null,
+          "stylesheet": "width-overrides.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "update_page_title",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle/js"
+          },
+          "meta": null,
+          "script": "update_page_title.js",
+          "stylesheet": null,
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        },
+        {
+          "name": "reactable-overrides",
+          "version": "0.3.0.9000",
+          "src": {
+            "href": "shinyGovstyle"
+          },
+          "meta": null,
+          "script": "js/govreactable.js",
+          "stylesheet": "css/reactable-overrides.css",
+          "head": null,
+          "attachment": null,
+          "package": null,
+          "all_files": true
+        }
+      ]
+    }
+  }
+}

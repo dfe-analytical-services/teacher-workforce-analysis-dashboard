@@ -3,6 +3,7 @@ library(shinytest2)
 
 all_inputs <- c(
   "twm_tabsetpanels",
+  "wider_metrics_tabsetpanels",
 
   # Teacher demand trajectories
   "file_type_pupil_teacher",
@@ -26,7 +27,35 @@ all_inputs <- c(
   "filter_phase_flow",
   "filter_subject_flow",
   "filter_flow_type",
-  "main_tabs_flow_trajectories"
+  "main_tabs_flow_trajectories",
+
+  # Teacher training and recruitment
+  "file_type_training",
+  "filter_training_measure",
+  "main_tabs_training_measures",
+
+  # Teacher retention and turnover
+  "file_type_retention",
+  "filter_retention_measure",
+  "main_tabs_retention_measures",
+
+  # Teacher supply and sufficiency
+  "file_type_supply",
+  "filter_supply_measure",
+  "filter_supply_teacher_type",
+  "main_tabs_supply_measures",
+
+  # Teacher qualifications and expertise
+  "file_type_qualifications",
+  "filter_qualifications_measure",
+  "filter_qualifications_breakdown",
+  "main_tabs_qualifications_measures",
+
+  # Subject-level teacher supply
+  "file_type_subject",
+  "filter_subject_measure",
+  "filter_subject_breakdown",
+  "main_tabs_subject_measures"
 )
 
 
@@ -39,18 +68,35 @@ all_outputs <- c(
   # PGITT trainee need time series tab
   "pgitt_need_timeseries_table",
   "download_button_ui_pgitt_need",
-  "pgitt_need_ts_title_ui",
 
   # Drivers tab
   "table_pgitt_need_diff",
   "table_drivers_breakdown",
   "download_button_ui_drivers",
-  "drivers_table_1_heading",
 
   # Flow trajectories tab
   "table_flow_trajectories",
   "download_button_ui_flows",
-  "flow_traj_title_table_ui"
+
+  # Teacher training and recruitment tab
+  "table_training_measures",
+  "download_button_ui_training",
+
+  # Teacher retention and turnover tab
+  "table_retention_measures",
+  "download_button_ui_retention",
+
+  # Teacher supply and sufficiency tab
+  "table_supply_measures",
+  "download_button_ui_supply",
+
+  # Teacher qualifications and expertise tab
+  "table_qualifications_measures",
+  "download_button_ui_qualifications",
+
+  # Subject-level teacher supply tab
+  "table_subject_measures",
+  "download_button_ui_subject"
 )
 
 
@@ -164,6 +210,82 @@ test_that("{shinytest2} recording: initial_state", {
 
   app$set_inputs(main_tabs_flow_trajectories = "Chart")
   app$set_inputs(filter_subject_flow = "Physics")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(
+    navlistPanel = "Wider teacher supply metrics",
+    wider_metrics_tabsetpanels = "Teacher training and recruitment"
+  )
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_training_measure = "Percentage of PGITT trainee need met")
+  app$set_inputs(main_tabs_training_measures = "Table")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(main_tabs_training_measures = "Download")
+  app$set_inputs(file_type_training = "XLSX (Up to 1 MB)")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(wider_metrics_tabsetpanels = "Teacher retention and turnover")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_retention_measure = "Qualified teacher leaver rate")
+  app$set_inputs(main_tabs_retention_measures = "Table")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(main_tabs_retention_measures = "Download")
+  app$set_inputs(file_type_retention = "XLSX (Up to 1 MB)")
+  app$set_inputs(file_type_retention = "JPEG (Up to 500 KB)")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(wider_metrics_tabsetpanels = "Teacher supply and sufficiency")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_supply_measure = "Pupil to teacher ratio")
+  app$set_inputs(filter_supply_teacher_type = "Qualified and unqualified teachers")
+  app$set_inputs(main_tabs_supply_measures = "Table")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_supply_measure = "Headcount of occasional teachers")
+  app$set_inputs(main_tabs_supply_measures = "Chart")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(wider_metrics_tabsetpanels = "Teacher qualifications and expertise")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_qualifications_measure = "Specialism rate")
+  app$set_inputs(filter_qualifications_breakdown = "Biology")
+  app$set_inputs(main_tabs_qualifications_measures = "Table")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(main_tabs_qualifications_measures = "Download")
+  app$set_inputs(file_type_qualifications = "XLSX (Up to 1 MB)")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(wider_metrics_tabsetpanels = "Subject-level teacher supply")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(filter_subject_breakdown = "Biology")
+  app$set_inputs(main_tabs_subject_measures = "Table")
+  app$wait_for_idle(500)
+  app$expect_values(input = all_inputs, output = all_outputs)
+
+  app$set_inputs(main_tabs_subject_measures = "Download")
+  app$set_inputs(file_type_subject = "JPEG (Up to 500 KB)")
   app$wait_for_idle(500)
   app$expect_values(input = all_inputs, output = all_outputs)
 

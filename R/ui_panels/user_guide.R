@@ -6,9 +6,10 @@
 # # ---------------------------------------------------------------------------------------------------------------
 
 user_guide_panel <- function() {
-  tabPanel(
+  bslib::nav_panel(
     "User guide",
     gov_main_layout(
+      width = "standard",
       gov_row(
         column(
           12,
@@ -37,7 +38,7 @@ user_guide_panel <- function() {
             "This interactive dashboard accompanies the ",
             a(
               "Teacher demand and postgraduate trainee need publication.",
-              href = "https://explore-education-statistics.service.gov.uk/find-statistics/teacher-demand-and-postgraduate-trainee-need/2026-27",
+              href = parent_publication,
               target = "_blank"
             )
           ),
@@ -71,6 +72,42 @@ user_guide_panel <- function() {
                 "Explore the inflows and outflows to the teacher workforce, both historical and ",
                 "forecast, and how these relate to PGITT trainee need."
               )
+            ),
+            tags$li(
+              gov_text(
+                "View the number of PGITT trainees, the percentage of PGITT trainees that achieved QTS ",
+                "and were teaching in a state-funded school, and the percentage of PGITT trainee need ",
+                "met in the teacher training and recruitment tab. This tab uses data from the Initial ",
+                "Teacher Training Census and Initial Teacher Training Performance Profiles."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View historic qualified teacher entrant and leaver rates, and the percentage of ",
+                "teachers still in service after qualifying, in the teacher retention and turnover tab. ",
+                "This tab uses data from the School Workforce Census (SWC)."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View pupil to teacher ratios, teacher vacancy rates and the number of occasional ",
+                "teachers in the teacher supply and sufficiency tab. This tab uses data from the ",
+                "School Workforce Census (SWC)."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View the percentage of teachers with qualified teacher status and the specialism rate ",
+                "for secondary subjects in the teacher qualifications and expertise tab. This tab uses ",
+                "data from the School Workforce Census (SWC)."
+              )
+            ),
+            tags$li(
+              gov_text(
+                "View teachers per 1,000 pupils and teaching hours for secondary subjects in the ",
+                "subject-level teacher supply tab. This tab uses data from the School Workforce ",
+                "Census (SWC), except for teaching hours, which come from the teacher workforce model (TWM)."
+              )
             )
           ),
           heading_text("Disclaimers and caveats", level = 2, size = "m"),
@@ -98,8 +135,8 @@ user_guide_panel <- function() {
                 tags$li(
                   gov_text(
                     "Therefore, these data may differ slightly to that in subsequent updates to ",
-                    "the school workforce census (SWC), ITT census, and ITT performance ",
-                    "profiles data."
+                    "the School Workforce Census (SWC), Initial Teacher Training Census, and Initial Teacher Training Performance ",
+                    "Profiles data."
                   )
                 )
               )
@@ -166,7 +203,12 @@ user_guide_panel <- function() {
           ),
           heading_text("Data sources and updates", level = 2, size = "m"),
           gov_text(em("'Teacher demand and PGITT need'"), " section:"),
-          govReactableOutput("data_sources_updates", caption = ""),
+          govReactableOutput(
+            "data_sources_updates",
+            caption = "Data sources and last updated dates for the dashboard tabs",
+            caption_size = "s",
+            heading_level = 3L
+          ),
           heading_text("User tips", level = 2, size = "m"),
           tags$ul(
             tags$li(
