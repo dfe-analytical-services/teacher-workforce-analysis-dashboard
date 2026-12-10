@@ -864,10 +864,6 @@ swc_phase_labels <- c(
   "Secondary" = "State-funded secondary"
 )
 
-# Date of the pupil to qualified teacher ratio file, which has not been
-# re-supplied in the latest long format data
-swc_ptr_qualified_date <- "2026-11-02"
-
 # Read SWC teacher vacancy rate dataset
 # Vacancy rates are small so are kept to 4 dp (0.01 percentage points)
 
@@ -925,7 +921,7 @@ read_swc_leavers <- function(
 # Ratios are pupils per teacher, kept to 1 dp as in the source
 
 read_swc_ptr_qualified <- function(
-  file = paste0("data/9_swc_ptr_qualified_", swc_ptr_qualified_date, ".parquet")
+  file = paste0("data/9_swc_ptr_qualified_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -935,7 +931,9 @@ read_swc_ptr_qualified <- function(
       "State-funded secondary"
     ),
     dp = 1,
-    value_type = "ratio"
+    value_type = "ratio",
+    breakdown_col = "School phase",
+    breakdown_labels = swc_phase_labels
   )
 }
 
@@ -1014,7 +1012,7 @@ read_swc_occasional <- function(
     dp = 0,
     value_type = "count",
     breakdown_col = "School phase",
-    breakdown_labels = swc_phase_labels,,
+    breakdown_labels = swc_phase_labels, ,
     # The file holds primary and secondary counts, so the total is derived
     add_total = TRUE
   )

@@ -810,9 +810,9 @@ test_that("read_swc_*() readers label the measure and order breakdowns", {
       Value = c(0.008, 0.09, 0.082)
     ),
     ptr_qualified = tibble::tibble(
-      category = "2024/25",
-      `State-funded secondary` = 17.3,
-      `State-funded nursery and primary` = 21.3
+      `Academic year` = "2024/25",
+      `School phase` = c("Secondary", "Primary"),
+      Value = c(17.3, 21.3)
     ),
     ptr_all = tibble::tibble(
       `Academic year` = "2024/25",
