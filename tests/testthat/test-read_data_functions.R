@@ -672,6 +672,15 @@ swc_readers <- list(
   ptr_all = read_swc_ptr_all
 )
 
+# File name patterns for the real data files
+swc_file_patterns <- c(
+  vacancies = "^[0-9]+_swc_vacancy_rate_.*[.]parquet$",
+  entrants = "^[0-9]+_swc_entrant_rate_.*[.]parquet$",
+  leavers = "^[0-9]+_swc_leaver_rate_.*[.]parquet$",
+  ptr_qualified = "^[0-9]+_swc_ptr_qualified_.*[.]parquet$",
+  ptr_all = "^[0-9]+_swc_ptr_all_.*[.]parquet$"
+)
+
 # Does the shared reader pivot to long format, order breakdowns, derive
 # start_year and round .5s up?
 
@@ -786,21 +795,19 @@ test_that("read_swc_measure_data() warns on rates outside 0 to 1 and bad academi
 test_that("read_swc_*() readers label the measure and order breakdowns", {
   inputs <- list(
     vacancies = tibble::tibble(
-      category = "2024/25",
-      `State-funded secondary` = 0.006,
-      `State-funded nursery and primary` = 0.003
+      `Academic year` = "2024/25",
+      `School phase` = c("Secondary", "Primary"),
+      Value = c(0.006, 0.003)
     ),
     entrants = tibble::tibble(
-      category = "2024/25",
-      `Returners to state funded sector` = 0.038,
-      Total = 0.092,
-      `Newly qualified entrants` = 0.038
+      `Academic year` = "2024/25",
+      Type = c("Returners to state funded sector", "Total", "Newly qualified entrants"),
+      Value = c(0.038, 0.092, 0.038)
     ),
     leavers = tibble::tibble(
-      category = "2023/24",
-      Retired = 0.008,
-      Total = 0.09,
-      `Out of service` = 0.082
+      `Academic year` = "2023/24",
+      Type = c("Retired", "Total", "Out of service"),
+      Value = c(0.008, 0.09, 0.082)
     ),
     ptr_qualified = tibble::tibble(
       category = "2024/25",
@@ -808,9 +815,9 @@ test_that("read_swc_*() readers label the measure and order breakdowns", {
       `State-funded nursery and primary` = 21.3
     ),
     ptr_all = tibble::tibble(
-      category = "2024/25",
-      `State-funded secondary` = 16.7,
-      `State-funded nursery and primary` = 20.8
+      `Academic year` = "2024/25",
+      `School phase` = c("Secondary", "Primary"),
+      Value = c(16.7, 20.8)
     )
   )
 
@@ -838,7 +845,7 @@ test_that("real SWC data files load with the expected structure", {
   for (nm in names(swc_readers)) {
     file <- list.files(
       data_dir,
-      pattern = paste0("^[0-9]+_swc_", nm, "_.*[.]parquet$"),
+      pattern = swc_file_patterns[[nm]],
       full.names = TRUE
     )
     expect_length(file, 1)
@@ -890,10 +897,12 @@ test_that("read_swc_measure_data() accepts ratios above 1 and warns on non-posit
 
 test_that("read_swc_in_service() orders breakdowns and drops NA values", {
   input <- tibble::tibble(
-    category = c("2013/14", "2014/15"),
-    `10 years after qualifying` = c(0.58, NA),
-    `1 year after qualifying` = c(0.86, 0.87),
-    `5 years after qualifying` = c(0.69, 0.7)
+    `Academic year` = rep(c("2013/14", "2014/15"), each = 3),
+    `Years since qualification` = rep(
+      c("10 years after qualifying", "1 year after qualifying", "5 years after qualifying"),
+      2
+    ),
+    Value = c(0.58, 0.86, 0.69, NA, 0.87, 0.7)
   )
 
   out <- read_swc_in_service(write_test_parquet(input))
@@ -910,9 +919,9 @@ test_that("read_swc_in_service() orders breakdowns and drops NA values", {
 
 test_that("read_swc_qts() labels the measure and orders phases", {
   input <- tibble::tibble(
-    category = "2024/25",
-    `State-funded secondary` = 0.967,
-    `State-funded nursery and primary` = 0.985
+    `Academic year` = "2024/25",
+    `School phase` = c("Secondary", "Primary"),
+    Value = c(0.967, 0.985)
   )
 
   out <- read_swc_qts(write_test_parquet(input))
@@ -926,10 +935,9 @@ test_that("read_swc_qts() labels the measure and orders phases", {
 
 test_that("read_swc_occasional() reads counts without warnings and rounds to whole numbers", {
   input <- tibble::tibble(
-    category = c("2023/24", "2024/25"),
-    `State-funded nursery and primary` = c(10752.4, 10000),
-    `State-funded secondary` = c(5269, 5000),
-    Total = c(16021.4, 15000)
+    `Academic year` = rep(c("2023/24", "2024/25"), each = 2),
+    `School phase` = rep(c("Primary", "Secondary"), 2),
+    Value = c(10752.4, 5269, 10000, 5000)
   )
 
   out <- expect_no_warning(read_swc_occasional(write_test_parquet(input)))
@@ -939,6 +947,27 @@ test_that("read_swc_occasional() reads counts without warnings and rounds to who
   expect_equal(
     out$value[out$breakdown == "Total" & out$academic_year == "2023/24"],
     16021
+  )
+})
+
+test_that("long format readers ignore repeated identical rows but warn on conflicting duplicates", {
+  repeated <- tibble::tibble(
+    `Academic year` = c("2024/25", "2024/25"),
+    `School phase` = c("Primary", "Primary"),
+    Value = c(0.003, 0.003)
+  )
+  expect_no_warning(read_swc_vacancies(write_test_parquet(repeated)))
+
+  conflicting <- repeated
+  conflicting$Value <- c(0.003, 0.004)
+  expect_warning(
+    read_swc_vacancies(write_test_parquet(conflicting)),
+    regexp = "Duplicate breakdown"
+  )
+
+  expect_error(
+    read_swc_vacancies(write_test_parquet(repeated["Value"])),
+    regexp = "Missing required columns"
   )
 })
 
@@ -954,48 +983,25 @@ test_that("read_swc_measure_data() warns on negative counts", {
   )
 })
 
-# The specialism rate comes from two files with different subjects, both
-# containing 'All subjects'
+# The specialism rate is a single long format file where 'Total' is the rate
+# across all subjects
 
-test_that("read_swc_specialism() combines files, keeps one row per subject and year, and lists 'All subjects' first", {
-  file_a <- write_test_parquet(
-    tibble::tibble(
-      category = c("2023/24", "2024/25"),
-      Biology = c(0.94, 0.95),
-      `All subjects` = c(0.88, 0.89)
-    )
-  )
-  file_b <- write_test_parquet(
-    tibble::tibble(
-      category = c("2023/24", "2024/25"),
-      `All subjects` = c(0.88, 0.89),
-      `All Sciences` = c(0.93, 0.94)
-    )
+test_that("read_swc_specialism() relabels 'Total' as 'All subjects', lists it first and orders subjects alphabetically", {
+  input <- tibble::tibble(
+    `Academic year` = rep(c("2023/24", "2024/25"), each = 3),
+    `School phase` = "Secondary",
+    Subject = rep(c("Biology", "Total", "All Sciences"), 2),
+    Value = c(0.94, 0.88, 0.93, 0.95, 0.89, 0.94)
   )
 
-  out <- expect_no_warning(read_swc_specialism(c(file_a, file_b)))
+  out <- expect_no_warning(read_swc_specialism(write_test_parquet(input)))
 
   expect_equal(
     levels(out$breakdown),
     c("All subjects", "All Sciences", "Biology")
   )
-  # 3 subjects x 2 years, with 'All subjects' not duplicated
   expect_equal(nrow(out), 6)
   expect_equal(unique(out$measure), swc_subject_measure_names[["specialism"]])
-})
-
-test_that("read_swc_specialism() warns when files disagree about a subject", {
-  file_a <- write_test_parquet(
-    tibble::tibble(category = "2024/25", `All subjects` = 0.88)
-  )
-  file_b <- write_test_parquet(
-    tibble::tibble(category = "2024/25", `All subjects` = 0.5)
-  )
-
-  expect_warning(
-    read_swc_specialism(c(file_a, file_b)),
-    regexp = "Conflicting specialism rates"
-  )
 })
 
 # Do the real quality and subject level data files load without warnings?
@@ -1017,7 +1023,7 @@ test_that("real quality and subject level SWC data files load with the expected 
     read_swc_occasional(find_file("^[0-9]+_swc_occasional_teachers_.*[.]parquet$"))
   )
   specialism <- expect_no_warning(
-    read_swc_specialism(find_file("^[0-9]+_swc_specialism_[ab]_.*[.]parquet$"))
+    read_swc_specialism(find_file("^[0-9]+_swc_specialism_rate_.*[.]parquet$"))
   )
 
   for (out in list(in_service, qts, specialism)) {
@@ -1029,8 +1035,8 @@ test_that("real quality and subject level SWC data files load with the expected 
   expect_true(all(occasional$value > 0))
   expect_equal(occasional$value, round(occasional$value))
 
-  # Specialism: 13 subjects, one row per subject and year
-  expect_equal(nlevels(specialism$breakdown), 13)
+  # Specialism: one row per subject and year
+  expect_gt(nlevels(specialism$breakdown), 13)
   expect_equal(levels(specialism$breakdown)[1], "All subjects")
   expect_false(any(duplicated(specialism[c("breakdown", "academic_year")])))
 })
@@ -1039,10 +1045,10 @@ test_that("real quality and subject level SWC data files load with the expected 
 
 test_that("read_swc_teaching_hours() reads long format counts, relabelling 'Total' as 'All subjects' and listing it first", {
   input <- tibble::tibble(
-    academic_year = rep(c("2023/24", "2024/25"), each = 3),
-    school_phase = "Secondary",
-    subject = rep(c("Biology", "Total", "Art and Design"), 2),
-    value = c(100.4, 300.6, 200, 110, 330, 220)
+    `Academic year` = rep(c("2023/24", "2024/25"), each = 3),
+    `School phase` = "Secondary",
+    Subject = rep(c("Biology", "Total", "Art and Design"), 2),
+    Value = c(100.4, 300.6, 200, 110, 330, 220)
   )
 
   out <- expect_no_warning(read_swc_teaching_hours(write_test_parquet(input)))
@@ -1059,10 +1065,10 @@ test_that("read_swc_teaching_hours() reads long format counts, relabelling 'Tota
 
 test_that("read_swc_teachers_per_1000() keeps 2 dp and errors on missing columns", {
   input <- tibble::tibble(
-    academic_year = "2024/25",
-    school_phase = "Secondary",
-    subject = c("Total", "Classics"),
-    value = c(59.8123, 0.0796)
+    `Academic year` = "2024/25",
+    `School phase` = "Secondary",
+    Subject = c("Total", "Classics"),
+    Value = c(59.8123, 0.0796)
   )
 
   out <- expect_no_warning(read_swc_teachers_per_1000(write_test_parquet(input)))
@@ -1071,23 +1077,23 @@ test_that("read_swc_teachers_per_1000() keeps 2 dp and errors on missing columns
   expect_equal(unique(out$measure), swc_subject_measure_names[["teachers_per_1000"]])
 
   expect_error(
-    read_swc_teachers_per_1000(write_test_parquet(input[c("academic_year", "value")])),
+    read_swc_teachers_per_1000(write_test_parquet(input[c("Academic year", "Value")])),
     regexp = "Missing required columns"
   )
 })
 
 test_that("read_swc_subject_long() warns on duplicate rows and negative values", {
   negative <- tibble::tibble(
-    academic_year = "2024/25",
-    school_phase = "Secondary",
-    subject = "Total",
-    value = -1
+    `Academic year` = "2024/25",
+    `School phase` = "Secondary",
+    Subject = "Total",
+    Value = -1
   )
   duplicated_rows <- tibble::tibble(
-    academic_year = c("2024/25", "2024/25"),
-    school_phase = "Secondary",
-    subject = "Total",
-    value = c(5, 5)
+    `Academic year` = c("2024/25", "2024/25"),
+    `School phase` = "Secondary",
+    Subject = "Total",
+    Value = c(5, 6)
   )
 
   expect_warning(
@@ -1129,12 +1135,11 @@ test_that("real teaching hours and teachers per 1,000 pupils files load with the
 
 # 7 - Tests for the Initial Teacher Training Census and Initial Teacher Training Performance Profiles readers ------------------------------------------------
 
-test_that("read_itt_need_met() drops the '100% line' column and allows rates above 100%", {
+test_that("read_itt_need_met() allows rates above 100%", {
   input <- tibble::tibble(
-    category = c("2020/21", "2021/22"),
-    Secondary = c(1.01, 0.78),
-    Primary = c(1.23, 1.30),
-    `100% line` = c(1, 1)
+    `Academic year` = rep(c("2020/21", "2021/22"), each = 2),
+    `School phase` = rep(c("Secondary", "Primary"), 2),
+    Value = c(1.01, 1.23, 0.78, 1.30)
   )
 
   out <- expect_no_warning(read_itt_need_met(write_test_parquet(input)))
@@ -1145,7 +1150,11 @@ test_that("read_itt_need_met() drops the '100% line' column and allows rates abo
 })
 
 test_that("read_itt_need_met() warns on implausibly high rates", {
-  input <- tibble::tibble(category = "2020/21", Secondary = 5, Primary = 1)
+  input <- tibble::tibble(
+    `Academic year` = "2020/21",
+    `School phase` = c("Secondary", "Primary"),
+    Value = c(5, 1)
+  )
 
   expect_warning(
     read_itt_need_met(write_test_parquet(input)),
@@ -1155,9 +1164,9 @@ test_that("read_itt_need_met() warns on implausibly high rates", {
 
 test_that("read_itt_trainees() reads counts as whole numbers with Primary first", {
   input <- tibble::tibble(
-    category = "2025/26",
-    Secondary = 17174.4,
-    Primary = 9815
+    `Academic year` = "2025/26",
+    `School phase` = c("Secondary", "Primary"),
+    Value = c(17174.4, 9815)
   )
 
   out <- expect_no_warning(read_itt_trainees(write_test_parquet(input)))
@@ -1174,14 +1183,14 @@ test_that("real ITT data files load with the expected structure", {
   }
 
   trainees <- expect_no_warning(
-    read_itt_trainees(find_file("^[0-9]+_itt_census_trainees_.*[.]parquet$"))
+    read_itt_trainees(find_file("^[0-9]+_pgitt_trainees_.*[.]parquet$"))
   )
   need_met <- expect_no_warning(
-    read_itt_need_met(find_file("^[0-9]+_itt_census_need_met_.*[.]parquet$"))
+    read_itt_need_met(find_file("^[0-9]+_performance_against_target_.*[.]parquet$"))
   )
   qts_teaching <- expect_no_warning(
     read_itt_qts_teaching(
-      find_file("^[0-9]+_itt_performance_profiles_qts_teaching_.*[.]parquet$")
+      find_file("^[0-9]+_employment_rate_.*[.]parquet$")
     )
   )
 

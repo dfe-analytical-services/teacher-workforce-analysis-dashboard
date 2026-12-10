@@ -289,7 +289,7 @@ names(choices_flow_type) <- flow_type_labels
 
 # Date the SWC measures data files were produced (matches the file names in
 # data/). Used in download file names and the 'Data last updated' text.
-swc_data_date <- "2026-11-02"
+swc_data_date <- "2026-12-10"
 
 # Same date in the d/m/yyyy format used elsewhere in the dashboard
 swc_data_updated <- format_dashboard_date(swc_data_date)
@@ -385,7 +385,7 @@ choices_subject_breakdown <- choices_subject_breakdown_by_measure[[1]]
 # Teacher training and recruitment tab (from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles) ----
 
 # Date the ITT data files were produced (matches the file names in data/)
-itt_data_date <- "2026-11-02"
+itt_data_date <- "2026-12-10"
 
 itt_data_updated <- format_dashboard_date(itt_data_date)
 

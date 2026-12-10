@@ -651,17 +651,101 @@ swc_count_measures <- c(
 # Returns long format with columns:
 # measure, breakdown, academic_year, start_year, value
 
+#
+# Most files are now supplied in a long format (columns 'Academic year',
+# 'School phase', 'Subject', 'Metric', 'Value' and sometimes 'Type',
+# 'Years since qualification' and 'QA note'). Set breakdown_col to the column
+# that holds the breakdown (e.g. 'School phase') to read these. They are
+# reshaped to the wide layout above before processing.
+# - breakdown_labels: named vector to relabel breakdown values (old = new)
+# - add_total: add a 'Total' breakdown summing the others (for counts)
+
+swc_long_to_wide <- function(
+  df,
+  breakdown_col,
+  measure,
+  breakdown_labels = NULL,
+  add_total = FALSE
+) {
+  required_cols <- c("Academic year", breakdown_col, "Value")
+  missing_cols <- setdiff(required_cols, names(df))
+
+  if (length(missing_cols) > 0) {
+    stop(
+      paste0(
+        "❌ Missing required columns in SWC ",
+        measure,
+        " file: ",
+        paste(missing_cols, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+
+  df <- df %>%
+    as.data.frame() %>%
+    select(all_of(required_cols)) %>%
+    # Some years are repeated in the source files with identical values
+    distinct()
+
+  if (anyDuplicated(df[c("Academic year", breakdown_col)]) > 0) {
+    warning(
+      paste0(
+        "Duplicate breakdown and academic year rows found in SWC ",
+        measure,
+        " file. The first value has been kept."
+      ),
+      call. = FALSE
+    )
+    df <- df[!duplicated(df[c("Academic year", breakdown_col)]), ]
+  }
+
+  if (!is.null(breakdown_labels)) {
+    relabel <- df[[breakdown_col]] %in% names(breakdown_labels)
+    df[[breakdown_col]][relabel] <- unname(
+      breakdown_labels[df[[breakdown_col]][relabel]]
+    )
+  }
+
+  wide <- df %>%
+    tidyr::pivot_wider(
+      names_from = all_of(breakdown_col),
+      values_from = "Value"
+    ) %>%
+    rename(category = `Academic year`) %>%
+    as.data.frame()
+
+  if (add_total) {
+    wide$Total <- rowSums(wide[setdiff(names(wide), "category")])
+  }
+
+  wide
+}
+
 read_swc_measure_data <- function(
   file,
   measure,
   breakdown_order = NULL,
   dp = 3,
   value_type = c("rate", "ratio", "count"),
-  max_rate = 1
+  max_rate = 1,
+  breakdown_col = NULL,
+  breakdown_labels = NULL,
+  add_total = FALSE
 ) {
   value_type <- match.arg(value_type)
 
   df <- read_parquet(file)
+
+  if (!is.null(breakdown_col)) {
+    df <- swc_long_to_wide(
+      df,
+      breakdown_col = breakdown_col,
+      measure = measure,
+      breakdown_labels = breakdown_labels,
+      add_total = add_total
+    )
+  }
 
   # required columns
   if (!"category" %in% names(df)) {
@@ -773,11 +857,22 @@ read_swc_measure_data <- function(
     select(measure, breakdown, academic_year, start_year, value)
 }
 
+# The long format files label phases 'Primary' and 'Secondary'. They are
+# relabelled to the names used across the dashboard
+swc_phase_labels <- c(
+  "Primary" = "State-funded nursery and primary",
+  "Secondary" = "State-funded secondary"
+)
+
+# Date of the pupil to qualified teacher ratio file, which has not been
+# re-supplied in the latest long format data
+swc_ptr_qualified_date <- "2026-11-02"
+
 # Read SWC teacher vacancy rate dataset
 # Vacancy rates are small so are kept to 4 dp (0.01 percentage points)
 
 read_swc_vacancies <- function(
-  file = paste0("data/6_swc_vacancies_", swc_data_date, ".parquet")
+  file = paste0("data/6_swc_vacancy_rate_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -786,14 +881,16 @@ read_swc_vacancies <- function(
       "State-funded nursery and primary",
       "State-funded secondary"
     ),
-    dp = 4
+    dp = 4,
+    breakdown_col = "School phase",
+    breakdown_labels = swc_phase_labels,
   )
 }
 
 # Read SWC qualified teacher entrant rate dataset
 
 read_swc_entrants <- function(
-  file = paste0("data/7_swc_entrants_", swc_data_date, ".parquet")
+  file = paste0("data/7_swc_entrant_rate_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -805,20 +902,22 @@ read_swc_entrants <- function(
       "Deferred newly qualified entrants",
       "Entrants new to state funded sector"
     ),
-    dp = 3
+    dp = 3,
+    breakdown_col = "Type"
   )
 }
 
 # Read SWC qualified teacher leaver rate dataset
 
 read_swc_leavers <- function(
-  file = paste0("data/8_swc_leavers_", swc_data_date, ".parquet")
+  file = paste0("data/8_swc_leaver_rate_", swc_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
     measure = swc_measure_names[["leavers"]],
     breakdown_order = c("Total", "Out of service", "Retired", "Deceased"),
-    dp = 3
+    dp = 3,
+    breakdown_col = "Type"
   )
 }
 
@@ -826,7 +925,7 @@ read_swc_leavers <- function(
 # Ratios are pupils per teacher, kept to 1 dp as in the source
 
 read_swc_ptr_qualified <- function(
-  file = paste0("data/9_swc_ptr_qualified_", swc_data_date, ".parquet")
+  file = paste0("data/9_swc_ptr_qualified_", swc_ptr_qualified_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
@@ -853,7 +952,9 @@ read_swc_ptr_all <- function(
       "State-funded secondary"
     ),
     dp = 1,
-    value_type = "ratio"
+    value_type = "ratio",
+    breakdown_col = "School phase",
+    breakdown_labels = swc_phase_labels,
   )
 }
 
@@ -873,7 +974,8 @@ read_swc_in_service <- function(
       "5 years after qualifying",
       "10 years after qualifying"
     ),
-    dp = 3
+    dp = 3,
+    breakdown_col = "Years since qualification"
   )
 }
 
@@ -889,7 +991,9 @@ read_swc_qts <- function(
       "State-funded nursery and primary",
       "State-funded secondary"
     ),
-    dp = 3
+    dp = 3,
+    breakdown_col = "School phase",
+    breakdown_labels = swc_phase_labels,
   )
 }
 
@@ -908,58 +1012,39 @@ read_swc_occasional <- function(
       "State-funded secondary"
     ),
     dp = 0,
-    value_type = "count"
+    value_type = "count",
+    breakdown_col = "School phase",
+    breakdown_labels = swc_phase_labels,,
+    # The file holds primary and secondary counts, so the total is derived
+    add_total = TRUE
   )
 }
 
 # Read SWC specialism rate dataset
 #
 # The specialism rate (proportion of hours taught by a teacher with a relevant
-# post A level qualification) is supplied across two files which hold
-# different subjects, both including 'All subjects'. They are read separately
-# and combined, keeping one row per subject and academic year.
-# 'All subjects' is listed first, followed by subjects alphabetically.
+# post A level qualification) is supplied in long format with one row per
+# academic year and subject. 'Total' is relabelled 'All subjects' and listed
+# first, followed by subjects alphabetically.
 
 read_swc_specialism <- function(
-  files = c(
-    paste0("data/14_swc_specialism_a_", swc_data_date, ".parquet"),
-    paste0("data/15_swc_specialism_b_", swc_data_date, ".parquet")
-  )
+  file = paste0("data/14_swc_specialism_rate_", swc_data_date, ".parquet")
 ) {
-  df <- files %>%
-    lapply(
-      read_swc_measure_data,
-      measure = swc_subject_measure_names[["specialism"]],
-      dp = 3
-    ) %>%
-    bind_rows() %>%
+  df <- read_swc_measure_data(
+    file = file,
+    measure = swc_subject_measure_names[["specialism"]],
+    dp = 3,
+    breakdown_col = "Subject",
+    breakdown_labels = c("Total" = swc_subject_overall)
+  ) %>%
     mutate(breakdown = as.character(breakdown))
 
-  # Subjects which appear in both files should have identical values
-  conflicting <- df %>%
-    group_by(breakdown, academic_year) %>%
-    filter(n_distinct(value) > 1) %>%
-    ungroup()
-
-  if (nrow(conflicting) > 0) {
-    warning(
-      paste0(
-        "Conflicting specialism rates found for the same subject and ",
-        "academic year across files: ",
-        paste(unique(conflicting$breakdown), collapse = ", "),
-        ". The first value has been kept."
-      ),
-      call. = FALSE
-    )
-  }
-
   subject_levels <- c(
-    "All subjects",
-    sort(setdiff(unique(df$breakdown), "All subjects"))
+    swc_subject_overall,
+    sort(setdiff(unique(df$breakdown), swc_subject_overall))
   )
 
   df %>%
-    distinct(breakdown, academic_year, .keep_all = TRUE) %>%
     mutate(breakdown = factor(breakdown, levels = subject_levels)) %>%
     arrange(start_year, breakdown)
 }
@@ -967,14 +1052,21 @@ read_swc_specialism <- function(
 # Read a long format SWC subject dataset
 #
 # Teaching hours and teachers per 1,000 pupils are supplied in long format
-# (one row per academic year and subject, with columns academic_year,
-# school_phase, subject and value) rather than the wide format used by the
-# other SWC files. The files only cover secondary schools. 'Total' in the files
+# (one row per academic year and subject, with columns 'Academic year',
+# 'School phase', 'Subject' and 'Value'). The files only cover secondary
+# schools. 'Total' in the files
 # is relabelled 'All subjects' and listed first, followed by subjects
 # alphabetically.
 #
 # Returns long format with columns:
 # measure, breakdown, academic_year, start_year, value
+
+swc_long_col_names <- c(
+  "Academic year" = "academic_year",
+  "School phase" = "school_phase",
+  "Subject" = "subject",
+  "Value" = "value"
+)
 
 read_swc_subject_long <- function(
   file,
@@ -985,6 +1077,17 @@ read_swc_subject_long <- function(
   value_type <- match.arg(value_type)
 
   df <- read_parquet(file)
+
+  # Use lower case names internally
+  names(df)[names(df) %in% names(swc_long_col_names)] <- swc_long_col_names[
+    names(df)[names(df) %in% names(swc_long_col_names)]
+  ]
+
+  # Some years are repeated in the source files with identical values
+  df <- df[!duplicated(df[intersect(
+    c("academic_year", "school_phase", "subject", "value"),
+    names(df)
+  )]), ]
 
   required_cols <- c("academic_year", "school_phase", "subject", "value")
   missing_cols <- setdiff(required_cols, names(df))
@@ -1113,31 +1216,34 @@ read_swc_teachers_per_1000 <- function(
 # Values are counts of trainees, so kept to 0 dp
 
 read_itt_trainees <- function(
-  file = paste0("data/16_itt_census_trainees_", itt_data_date, ".parquet")
+  file = paste0("data/16_pgitt_trainees_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
     measure = itt_measure_names[["trainees"]],
     breakdown_order = c("Primary", "Secondary"),
     dp = 0,
-    value_type = "count"
+    value_type = "count",
+    breakdown_col = "School phase"
   )
 }
 
 # Read Initial Teacher Training Census percentage of PGITT trainee need met dataset
 # Recruitment can exceed need, so rates above 100% are expected (up to 200%
-# before a warning). The file's '100% line' column is a chart reference line
-# rather than data, so is dropped (the chart draws its own 100% line).
+# before a warning). The file is supplied as 'performance against target'. Older
+# files had a '100% line' column, a chart reference line rather than data, so
+# it is dropped if present (the chart draws its own 100% line).
 
 read_itt_need_met <- function(
-  file = paste0("data/17_itt_census_need_met_", itt_data_date, ".parquet")
+  file = paste0("data/17_performance_against_target_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
     measure = itt_measure_names[["need_met"]],
     breakdown_order = c("Primary", "Secondary"),
     dp = 2,
-    max_rate = 2
+    max_rate = 2,
+    breakdown_col = "School phase"
   ) %>%
     filter(breakdown != "100% line") %>%
     mutate(breakdown = droplevels(breakdown))
@@ -1147,12 +1253,13 @@ read_itt_need_met <- function(
 # and were teaching in a state-funded school
 
 read_itt_qts_teaching <- function(
-  file = paste0("data/18_itt_performance_profiles_qts_teaching_", itt_data_date, ".parquet")
+  file = paste0("data/18_employment_rate_", itt_data_date, ".parquet")
 ) {
   read_swc_measure_data(
     file = file,
     measure = itt_measure_names[["qts_teaching"]],
     breakdown_order = c("Primary", "Secondary"),
-    dp = 2
+    dp = 2,
+    breakdown_col = "School phase"
   )
 }
