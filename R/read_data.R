@@ -18,7 +18,12 @@
 read_pupil_teacher_numbers <- function(
   file = paste0("data/1_pupil_teacher_numbers_", twm_data_date, ".parquet")
 ) {
-  df <- read_parquet(file) %>%
+  clean_pupil_teacher_numbers(read_parquet(file))
+}
+
+# Validate and tidy raw pupil and teacher numbers (from parquet or the API)
+clean_pupil_teacher_numbers <- function(df) {
+  df <- df %>%
     # convert column names to snake_case
     clean_names()
 
@@ -104,7 +109,12 @@ read_pupil_teacher_numbers <- function(
 read_pgitt_need_timeseries <- function(
   file = paste0("data/2_pgitt_need_timeseries_", twm_data_date, ".parquet")
 ) {
-  df <- read_parquet(file) %>%
+  clean_pgitt_need_timeseries(read_parquet(file))
+}
+
+# Validate and tidy raw PGITT need data (from parquet or the API)
+clean_pgitt_need_timeseries <- function(df) {
+  df <- df %>%
     # convert column names to snake_case
     clean_names()
 
@@ -180,6 +190,198 @@ read_pgitt_need_timeseries <- function(
   df
 }
 
+
+# Explore education statistics (EES) API readers -------------------------------
+#
+# The teacher demand trajectories and PGITT trainee need datasets can be read
+# from the EES API at start-up. read_twm_data() falls back to the saved
+# parquet files if the API call fails or times out, or if
+# twm_use_api is FALSE. See twm_api_* variables in global.R.
+
+# Query every indicator in an EES API dataset, giving up after
+# twm_api_timeout seconds so a slow API cannot hang app start-up
+query_ees_dataset <- function(dataset_id, timeout = twm_api_timeout) {
+  if (!requireNamespace("eesyapi", quietly = TRUE)) {
+    stop("the eesyapi package is not installed", call. = FALSE)
+  }
+
+  setTimeLimit(elapsed = timeout, transient = TRUE)
+  on.exit(setTimeLimit(), add = TRUE)
+
+  meta <- eesyapi::get_meta(dataset_id)
+
+  eesyapi::query_dataset(dataset_id, indicators = meta$indicators$col_id)
+}
+
+# Check the API result has the columns we need before using it
+check_api_columns <- function(df, required_cols, label) {
+  missing <- setdiff(required_cols, names(df))
+
+  if (length(missing) > 0) {
+    stop(
+      paste0(
+        "Missing required columns in API ",
+        label,
+        " data: ",
+        paste(missing, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+}
+
+# The API values are all returned as text, with 'x' for not available
+api_as_numeric <- function(x) {
+  suppressWarnings(as.numeric(x))
+}
+
+# Teacher demand trajectories from the API. The API has teacher numbers and
+# whether each year is an actual or a trajectory, but no pupil numbers, so
+# pupil numbers are taken from the saved parquet file. If the API has a year
+# or phase that is not in that file, an error is raised so that the saved
+# parquet file is used instead.
+read_pupil_teacher_numbers_api <- function(
+  dataset_id = twm_api_dataset_ids[["teacher_demand"]],
+  pupil_file = paste0(
+    "data/1_pupil_teacher_numbers_",
+    twm_data_date,
+    ".parquet"
+  ),
+  query_fn = query_ees_dataset
+) {
+  api <- query_fn(dataset_id)
+
+  check_api_columns(
+    api,
+    c("time_period", "education_phase", "actual_or_traj", "teacher_demand_count"),
+    "teacher demand"
+  )
+
+  pupils <- read_parquet(pupil_file) %>%
+    clean_names() %>%
+    select(academic_year, phase, pupil_numbers)
+
+  df <- api %>%
+    transmute(
+      academic_year = time_period,
+      phase = education_phase,
+      teacher_numbers = api_as_numeric(teacher_demand_count),
+      projection = if_else(actual_or_traj == "Trajectory", "Yes", "No")
+    ) %>%
+    left_join(pupils, by = c("academic_year", "phase"))
+
+  if (anyNA(df$pupil_numbers)) {
+    stop(
+      "API teacher demand data has years or phases with no pupil numbers in ",
+      "the saved file",
+      call. = FALSE
+    )
+  }
+
+  clean_pupil_teacher_numbers(df)
+}
+
+# The API PGITT need data has no phase column. Each year has 'Total' rows for
+# primary, secondary and all phases, and one row per secondary subject. Within
+# a year, the secondary total is the 'Total' row equal to the sum of the
+# subject rows and the all phases total is the larger of the other two, which
+# must equal the sum of the three. An error is raised if this does not hold so
+# that the saved parquet file is used instead.
+assign_pgitt_need_phase <- function(subject, need) {
+  is_total <- subject == "Total"
+  total_rows <- which(is_total)
+
+  secondary_row <- total_rows[
+    need[total_rows] == sum(need[!is_total], na.rm = TRUE)
+  ]
+
+  if (length(total_rows) != 3 || length(secondary_row) != 1) {
+    stop("could not identify phases in API PGITT need data", call. = FALSE)
+  }
+
+  other_rows <- setdiff(total_rows, secondary_row)
+  all_row <- other_rows[which.max(need[other_rows])]
+  primary_row <- setdiff(other_rows, all_row)
+
+  if (need[all_row] != need[primary_row] + need[secondary_row]) {
+    stop("API PGITT need phase totals do not add up", call. = FALSE)
+  }
+
+  phase <- rep("Secondary", length(need))
+  phase[primary_row] <- "Primary"
+  phase[all_row] <- "Total"
+  phase
+}
+
+# PGITT trainee need from the API, in the same structure as the parquet file
+read_pgitt_need_timeseries_api <- function(
+  dataset_id = twm_api_dataset_ids[["pgitt_need"]],
+  query_fn = query_ees_dataset
+) {
+  api <- query_fn(dataset_id)
+
+  check_api_columns(
+    api,
+    c(
+      "time_period",
+      "subject",
+      "pgitt_trainee_need_count",
+      "pgitt_trainee_need_diff_count",
+      "pgitt_trainee_need_diff_percent"
+    ),
+    "PGITT need"
+  )
+
+  api %>%
+    transmute(
+      time_period,
+      subject,
+      pgitt_trainee_need_count = api_as_numeric(pgitt_trainee_need_count),
+      difference_to_previous_year_count = api_as_numeric(
+        pgitt_trainee_need_diff_count
+      ),
+      difference_to_previous_year_percent = api_as_numeric(
+        pgitt_trainee_need_diff_percent
+      )
+    ) %>%
+    group_by(time_period) %>%
+    mutate(
+      education_phase = assign_pgitt_need_phase(
+        subject,
+        pgitt_trainee_need_count
+      )
+    ) %>%
+    ungroup() %>%
+    # Same time period format as the parquet file (e.g. 2021/22 becomes 202122)
+    mutate(time_period = as.integer(gsub("/", "", time_period))) %>%
+    arrange(time_period) %>%
+    clean_pgitt_need_timeseries()
+}
+
+# Read a dataset from the API, using the saved parquet file instead if the
+# API call fails or twm_use_api is FALSE
+read_twm_data <- function(api_reader, parquet_reader, label) {
+  if (!isTRUE(twm_use_api)) {
+    return(parquet_reader())
+  }
+
+  tryCatch(
+    {
+      out <- api_reader()
+      message(label, ": loaded from the EES API")
+      out
+    },
+    error = function(e) {
+      message(
+        label,
+        ": EES API unavailable, using the saved parquet file (",
+        conditionMessage(e),
+        ")"
+      )
+      parquet_reader()
+    }
+  )
+}
 
 # Drivers analysis data -----------------------------------------------------------
 
@@ -873,8 +1075,8 @@ read_swc_subject_long <- function(
     select(measure, breakdown, academic_year, start_year, value)
 }
 
-# Read SWC teaching hours dataset
-# Hours taught in the School Workforce Census week, kept as whole hours
+# Read TWM teaching hours dataset
+# Hours taught, from the teacher workforce model (TWM), kept as whole hours
 
 read_swc_teaching_hours <- function(
   file = paste0("data/19_swc_teaching_hours_", swc_data_date, ".parquet")

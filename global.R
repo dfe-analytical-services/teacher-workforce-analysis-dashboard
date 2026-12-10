@@ -109,6 +109,21 @@ itt_census_url <-
 itt_performance_profiles_url <-
   "https://explore-education-statistics.service.gov.uk/find-statistics/initial-teacher-training-performance-profiles/2024-25"
 
+# Teacher demand and PGITT need data are read from the Explore education
+# statistics (EES) API when the app starts, falling back to the saved parquet
+# files in data/ if the API cannot be reached. Set twm_use_api to FALSE to
+# always use the parquet files.
+twm_use_api <- TRUE
+
+# Seconds to wait for each API call before falling back to the parquet files
+twm_api_timeout <- 20
+
+# EES API data set IDs (teacher demand and postgraduate trainee need publication)
+twm_api_dataset_ids <- c(
+  teacher_demand = "01a24156-2b07-759e-9816-7364c300af29",
+  pgitt_need = "01a24156-15c8-7548-9a56-c68baf23613a"
+)
+
 # Set the URLs that the site will be published to
 site_primary <- "https://department-for-education.shinyapps.io/teacher-workforce-analysis-dashboard/"
 
@@ -140,7 +155,11 @@ showtext_auto()
 
 # Add data for teacher and pupil numbers ----------------------------------------
 
-pupil_teacher_numbers <- read_pupil_teacher_numbers()
+pupil_teacher_numbers <- read_twm_data(
+  read_pupil_teacher_numbers_api,
+  read_pupil_teacher_numbers,
+  "Teacher demand trajectories"
+)
 
 # Choices for the school phase filter on the Teacher demand trajectories tab
 # Sort phase alphabetically so Primary is listed first
@@ -156,7 +175,11 @@ pt_final_projection_year <- max(pupil_teacher_numbers$start_year)
 
 # Add data for PGITT trainee need ---------------------------------------------------
 
-pgitt_need_timeseries <- read_pgitt_need_timeseries()
+pgitt_need_timeseries <- read_twm_data(
+  read_pgitt_need_timeseries_api,
+  read_pgitt_need_timeseries,
+  "PGITT trainee need"
+)
 
 # Choices for the phase filter on the PGITT trainee need time series tab
 # Sort alphabetically but with Total listed first

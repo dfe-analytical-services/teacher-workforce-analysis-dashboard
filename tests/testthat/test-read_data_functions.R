@@ -35,6 +35,121 @@ expect_missing_cols_error <- function(expr) {
 }
 
 
+# 0 - Tests for the EES API readers and parquet fallback ------------------------------------------------------------
+
+test_that("assign_pgitt_need_phase() labels the primary, secondary and all phase totals", {
+  subject <- c("Total", "Maths", "Biology", "Total", "Total")
+  need <- c(100, 60, 40, 300, 200)
+
+  expect_equal(
+    assign_pgitt_need_phase(subject, need),
+    c("Secondary", "Secondary", "Secondary", "Total", "Primary")
+  )
+})
+
+test_that("assign_pgitt_need_phase() errors when totals cannot be identified", {
+  expect_error(
+    assign_pgitt_need_phase(c("Total", "Maths"), c(100, 60)),
+    "could not identify phases"
+  )
+  expect_error(
+    assign_pgitt_need_phase(
+      c("Total", "Maths", "Total", "Total"),
+      c(100, 60, 300, 60)
+    ),
+    "do not add up"
+  )
+})
+
+test_that("read_pgitt_need_timeseries_api() reshapes API data to match the parquet structure", {
+  api <- data.frame(
+    time_period = "2025/26",
+    subject = c("Total", "Maths", "Biology", "Total", "Total"),
+    pgitt_trainee_need_count = c("100", "60", "40", "300", "200"),
+    pgitt_trainee_need_diff_count = c("x", "5", "-2", "10", "7"),
+    pgitt_trainee_need_diff_percent = c("x", "1.5", "-0.5", "2", "1")
+  )
+
+  out <- read_pgitt_need_timeseries_api("any-id", query_fn = function(...) api)
+
+  expect_equal(nrow(out), 5)
+  expect_true(all(
+    c("time_period", "phase", "subject", "start_year", "academic_year") %in%
+      names(out)
+  ))
+  expect_equal(unique(out$time_period), 202526)
+  expect_equal(unique(out$academic_year), "2025/26")
+  expect_equal(sort(unique(out$phase)), c("Primary", "Secondary", "Total"))
+  expect_true(is.na(out$difference_to_previous_year_count[1]))
+})
+
+test_that("read_pupil_teacher_numbers_api() combines API teacher numbers with saved pupil numbers", {
+  api <- data.frame(
+    time_period = c("2024/25", "2025/26"),
+    education_phase = "Primary",
+    actual_or_traj = c("Actual", "Trajectory"),
+    teacher_demand_count = c("1000", "1010")
+  )
+  pupil_file <- write_test_parquet(
+    tibble::tibble(
+      `Academic year` = c("2024/25", "2025/26"),
+      `Pupil numbers` = c(50000, 51000),
+      `Teacher numbers` = c(1000, 1010),
+      Projection = c("No", "Yes"),
+      Phase = "Primary"
+    )
+  )
+
+  out <- read_pupil_teacher_numbers_api(
+    "any-id",
+    pupil_file,
+    query_fn = function(...) api
+  )
+
+  expect_equal(out$teacher_numbers, c(1000, 1010))
+  expect_equal(out$pupil_numbers, c(50000, 51000))
+  expect_equal(out$projection, c("No", "Yes"))
+  expect_equal(out$start_year, c(2024L, 2025L))
+
+  api$time_period[2] <- "2026/27"
+  expect_error(
+    read_pupil_teacher_numbers_api(
+      "any-id",
+      pupil_file,
+      query_fn = function(...) api
+    ),
+    "no pupil numbers"
+  )
+})
+
+test_that("read_twm_data() uses the API when it works and falls back to the parquet reader otherwise", {
+  original <- twm_use_api
+  withr::defer(assign("twm_use_api", original, envir = globalenv()))
+
+  assign("twm_use_api", TRUE, envir = globalenv())
+  expect_message(
+    expect_equal(
+      read_twm_data(function() "api", function() "parquet", "test"),
+      "api"
+    ),
+    "loaded from the EES API"
+  )
+  expect_message(
+    expect_equal(
+      read_twm_data(function() stop("down"), function() "parquet", "test"),
+      "parquet"
+    ),
+    "EES API unavailable"
+  )
+
+  assign("twm_use_api", FALSE, envir = globalenv())
+  expect_equal(
+    read_twm_data(function() stop("not called"), function() "parquet", "test"),
+    "parquet"
+  )
+})
+
+
 # 1 - Tests for read_pupil_teacher_numbers() ------------------------------------------------------------------------
 
 # Does the function return a dataframe with the correct number of rows,
