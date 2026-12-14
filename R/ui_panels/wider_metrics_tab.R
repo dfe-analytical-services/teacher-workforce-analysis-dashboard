@@ -295,6 +295,10 @@ wider_metrics_tab_panel <- function() {
                   "Teacher vacancy rates are shown separately for state-funded nursery and primary ",
                   "schools and for state-funded secondary schools."
                 ),
+                gov_text(
+                  "Footnote: vacancy rates are not published directly. The figures shown are ",
+                  "calculated based on published data."
+                ),
                 gov_text(strong("Occasional teachers")),
                 gov_text(
                   "The headcount of occasional teachers, which is the number of individual teachers ",
