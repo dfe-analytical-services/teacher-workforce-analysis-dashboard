@@ -163,7 +163,7 @@ server <- function(input, output, session) {
       "Subject-level teacher supply",
       parent_pub_link,
       "Teaching hours charts",
-      swc_data_updated
+      twm_data_updated
     )
 
     govReactable(
@@ -1334,7 +1334,14 @@ server <- function(input, output, session) {
     prefix = "subject",
     data = swc_subject_data,
     breakdown_filter = TRUE,
-    breakdown_choices_by_measure = choices_subject_breakdown_by_measure
+    breakdown_choices_by_measure = choices_subject_breakdown_by_measure,
+    # Teaching hours come from the TWM, the other measures on this tab from the SWC
+    file_prefix = function(measure) {
+      if (identical(swc_data_source(measure), twm_source)) "twm" else "swc"
+    },
+    data_date = function(measure) {
+      if (identical(swc_data_source(measure), twm_source)) twm_data_date else swc_data_date
+    }
   )
 
   # Dashboard navigation --------------------------------------------------------------------------------------------

@@ -1043,7 +1043,7 @@ test_that("real quality and subject level SWC data files load with the expected 
 
 # Teaching hours and teachers per 1,000 pupils are supplied in long format
 
-test_that("read_swc_teaching_hours() reads long format counts, relabelling 'Total' as 'All subjects' and listing it first", {
+test_that("read_twm_teaching_hours() reads long format counts, relabelling 'Total' as 'All subjects' and listing it first", {
   input <- tibble::tibble(
     `Academic year` = rep(c("2023/24", "2024/25"), each = 3),
     `School phase` = "Secondary",
@@ -1051,7 +1051,7 @@ test_that("read_swc_teaching_hours() reads long format counts, relabelling 'Tota
     Value = c(100.4, 300.6, 200, 110, 330, 220)
   )
 
-  out <- expect_no_warning(read_swc_teaching_hours(write_test_parquet(input)))
+  out <- expect_no_warning(read_twm_teaching_hours(write_test_parquet(input)))
 
   expect_equal(levels(out$breakdown), c("All subjects", "Art and Design", "Biology"))
   expect_equal(unique(out$measure), swc_subject_measure_names[["teaching_hours"]])
@@ -1097,11 +1097,11 @@ test_that("read_swc_subject_long() warns on duplicate rows and negative values",
   )
 
   expect_warning(
-    read_swc_teaching_hours(write_test_parquet(negative)),
+    read_twm_teaching_hours(write_test_parquet(negative)),
     regexp = "Negative values"
   )
   expect_warning(
-    read_swc_teaching_hours(write_test_parquet(duplicated_rows)),
+    read_twm_teaching_hours(write_test_parquet(duplicated_rows)),
     regexp = "Duplicate subject"
   )
 })
@@ -1114,7 +1114,7 @@ test_that("real teaching hours and teachers per 1,000 pupils files load with the
   }
 
   hours <- expect_no_warning(
-    read_swc_teaching_hours(find_file("^[0-9]+_swc_teaching_hours_.*[.]parquet$"))
+    read_twm_teaching_hours(find_file("^[0-9]+_twm_teaching_hours_.*[.]parquet$"))
   )
   per_1000 <- expect_no_warning(
     read_swc_teachers_per_1000(

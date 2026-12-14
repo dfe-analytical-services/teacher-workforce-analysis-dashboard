@@ -376,6 +376,10 @@ wider_metrics_tab_panel <- function() {
                 "dashboard. The source of the selected measure is stated below the chart. ",
                 "Figures cover state-funded secondary schools in England."
               ),
+              data_updated = tagList(
+                "teachers per 1,000 pupils ", swc_data_updated,
+                "; teaching hours ", twm_data_updated
+              ),
               data_source = "School Workforce Census (SWC) and Teacher Workforce Model (TWM)",
               data_source_link = tagList(
                 source_link("School Workforce Census (SWC)", swc_publication_url),

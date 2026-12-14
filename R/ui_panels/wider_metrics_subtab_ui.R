@@ -35,7 +35,8 @@
 # param: data_source_link Link(s) to the data source(s), used in place of the plain
 #        data_source text where the source is named in the page. Defaults to a link
 #        to the School Workforce Census publication
-# param: data_updated Date the data was last updated, in d/m/yyyy format
+# param: data_updated Date the data was last updated, in d/m/yyyy format (or UI
+#        content giving the dates, where they differ between measures)
 
 wider_metrics_subtab_panel <- function(
   prefix,

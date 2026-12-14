@@ -312,7 +312,7 @@ swc_occasional <- read_swc_occasional()
 
 swc_specialism <- read_swc_specialism()
 
-swc_teaching_hours <- read_swc_teaching_hours()
+twm_teaching_hours <- read_twm_teaching_hours()
 
 swc_teachers_per_1000 <- read_swc_teachers_per_1000()
 
@@ -367,7 +367,7 @@ choices_qualifications_breakdown <- choices_qualifications_breakdown_by_measure[
 # Each measure has its own list of subjects, so the subject filter is updated when
 # the measure changes
 
-swc_subject_data <- bind_rows(swc_teachers_per_1000, swc_teaching_hours)
+swc_subject_data <- bind_rows(swc_teachers_per_1000, twm_teaching_hours)
 
 choices_subject_measure <- unname(
   swc_subject_measure_names[c("teachers_per_1000", "teaching_hours")]

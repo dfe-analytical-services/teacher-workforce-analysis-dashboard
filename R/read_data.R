@@ -1047,7 +1047,7 @@ read_swc_specialism <- function(
     arrange(start_year, breakdown)
 }
 
-# Read a long format SWC subject dataset
+# Read a long format subject dataset (SWC teachers per 1,000 pupils or TWM teaching hours)
 #
 # Teaching hours and teachers per 1,000 pupils are supplied in long format
 # (one row per academic year and subject, with columns 'Academic year',
@@ -1176,11 +1176,11 @@ read_swc_subject_long <- function(
     select(measure, breakdown, academic_year, start_year, value)
 }
 
-# Read TWM teaching hours dataset
+# Read TWM teaching hours dataset (from the Teacher Workforce Model, not the SWC)
 # Hours taught, from the Teacher Workforce Model (TWM), kept as whole hours
 
-read_swc_teaching_hours <- function(
-  file = paste0("data/19_swc_teaching_hours_", swc_data_date, ".parquet")
+read_twm_teaching_hours <- function(
+  file = paste0("data/19_twm_teaching_hours_", twm_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,
