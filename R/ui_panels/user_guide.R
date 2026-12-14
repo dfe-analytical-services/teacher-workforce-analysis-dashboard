@@ -19,10 +19,10 @@ user_guide_panel <- function() {
             "The Department for Education (DfE) has developed the ",
             em("'Teacher workforce analysis dashboard' "),
             "to provide clear, accessible insight into how postgraduate initial teacher ",
-            "training (PGITT) trainee need is estimated using the teacher workforce model."
+            "training (PGITT) trainee need is estimated using the Teacher Workforce Model."
           ),
           gov_text(
-            "The teacher workforce model (TWM) is a national stocks-and-flows model covering all ",
+            "The Teacher Workforce Model (TWM) is a national stocks-and-flows model covering all ",
             "state-funded primary schools (including maintained nurseries attached to schools) ",
             "and secondary schools in England, including post-16 provision, academies, ",
             "and free schools."
@@ -106,7 +106,7 @@ user_guide_panel <- function() {
               gov_text(
                 "View teachers per 1,000 pupils and teaching hours for secondary subjects in the ",
                 "subject-level teacher supply tab. This tab uses data from the School Workforce ",
-                "Census (SWC), except for teaching hours, which come from the teacher workforce model (TWM)."
+                "Census (SWC), except for teaching hours, which come from the Teacher Workforce Model (TWM)."
               )
             )
           ),
@@ -114,7 +114,7 @@ user_guide_panel <- function() {
           tags$ul(
             tags$li(
               gov_text(
-                "The inputs to the teacher workforce model are the most timely data available as ",
+                "The inputs to the Teacher Workforce Model are the most timely data available as ",
                 "of February 2026. They have been presented within the ",
                 em("'Teacher demand and PGITT need'"),
                 " part of the dashboard as the data used to estimate 2026/27 PGITT trainee need."

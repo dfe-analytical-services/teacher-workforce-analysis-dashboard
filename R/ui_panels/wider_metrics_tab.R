@@ -6,7 +6,7 @@
 # Teacher qualifications and expertise, and Subject-level teacher supply.
 # (Teacher training and recruitment uses data from the Initial Teacher Training Census and Initial Teacher
 # Training Performance Profiles. The others use data from the School Workforce Census, except for teaching
-# hours in Subject-level teacher supply, which come from the teacher workforce model)
+# hours in Subject-level teacher supply, which come from the Teacher Workforce Model)
 #
 # # ---------------------------------------------------------------------------------------------------------------
 
@@ -81,15 +81,15 @@ wider_metrics_tab_panel <- function() {
                     gov_text(
                       actionLink("link_to_subject_metrics", "Subject-level teacher supply"),
                       " shows teachers per 1,000 pupils and teaching hours for secondary subjects, using data ",
-                      "from the School Workforce Census (SWC) and, for teaching hours, the teacher workforce ",
-                      "model (TWM)."
+                      "from the School Workforce Census (SWC) and, for teaching hours, the Teacher Workforce ",
+                      "Model (TWM)."
                     )
                   )
                 ),
                 gov_text(
                   "The teacher retention and turnover, teacher supply and sufficiency, teacher qualifications ",
                   "and expertise, and subject-level teacher supply metrics use data from the School Workforce ",
-                  "Census (SWC), except for teaching hours, which come from the teacher workforce model ",
+                  "Census (SWC), except for teaching hours, which come from the Teacher Workforce Model ",
                   "(TWM) used in the Teacher demand and PGITT need section of this dashboard. The teacher ",
                   "training and recruitment metrics use data from the Initial Teacher Training Census and ",
                   "Initial Teacher Training Performance Profiles. Figures cover England."
@@ -126,7 +126,7 @@ wider_metrics_tab_panel <- function() {
                   "the Initial Teacher Training Census. The percentage of PGITT trainees that ",
                   "achieved QTS and were teaching in a state-funded school comes from the Initial Teacher Training Performance ",
                   "Profiles. None of the data in this section comes from the School Workforce Census or ",
-                  "the teacher workforce model used in the other sections of this dashboard."
+                  "the Teacher Workforce Model used in the other sections of this dashboard."
                 )
               ),
               measure_choices = choices_itt_measure,
@@ -240,7 +240,7 @@ wider_metrics_tab_panel <- function() {
                 gov_text(
                   "Leavers follow the SWC naming convention: a teacher that leaves service between the ",
                   "November 2023 and November 2024 SWC is classified as a 2023/24 leaver. This differs ",
-                  "from the naming convention used in the teacher workforce model in the other tabs of ",
+                  "from the naming convention used in the Teacher Workforce Model in the other tabs of ",
                   "this dashboard. Leaver rates are therefore available up to 2023/24, one year earlier ",
                   "than entrant rates."
                 )
@@ -259,7 +259,7 @@ wider_metrics_tab_panel <- function() {
               intro = gov_text(
                 "This section shows historic trends in pupil to teacher ratios, teacher vacancy rates ",
                 "and the number of occasional teachers. All of the data in this section comes from the ",
-                "School Workforce Census (SWC), rather than from the teacher workforce model used in ",
+                "School Workforce Census (SWC), rather than from the Teacher Workforce Model used in ",
                 "the other sections of this dashboard. Figures cover state-funded schools in England."
               ),
               measure_choices = choices_supply_measure,
@@ -318,7 +318,7 @@ wider_metrics_tab_panel <- function() {
                 "This section shows historic trends in the percentage of teachers with qualified ",
                 "teacher status (QTS) and the specialism rate for secondary subjects. All of the data ",
                 "in this section comes from the School Workforce Census (SWC), rather than from the ",
-                "teacher workforce model used in the other sections of this dashboard. Figures cover ",
+                "Teacher Workforce Model used in the other sections of this dashboard. Figures cover ",
                 "state-funded schools in England."
               ),
               measure_choices = choices_qualifications_measure,
@@ -361,7 +361,7 @@ wider_metrics_tab_panel <- function() {
             #####################################################################
 
             #   Subject-level teacher supply tab
-            #   (data from the School Workforce Census and the teacher workforce model)
+            #   (data from the School Workforce Census and the Teacher Workforce Model)
 
             #####################################################################
 
@@ -372,15 +372,15 @@ wider_metrics_tab_panel <- function() {
                 "This section shows historic trends in teachers per 1,000 pupils and teaching hours ",
                 "for secondary subjects. ",
                 "Teachers per 1,000 pupils come from the School Workforce Census (SWC). Teaching hours ",
-                "come from the teacher workforce model (TWM) used in the other sections of this ",
+                "come from the Teacher Workforce Model (TWM) used in the other sections of this ",
                 "dashboard. The source of the selected measure is stated below the chart. ",
                 "Figures cover state-funded secondary schools in England."
               ),
-              data_source = "School Workforce Census (SWC) and teacher workforce model (TWM)",
+              data_source = "School Workforce Census (SWC) and Teacher Workforce Model (TWM)",
               data_source_link = tagList(
                 source_link("School Workforce Census (SWC)", swc_publication_url),
                 " and ",
-                source_link("teacher workforce model (TWM)", parent_publication)
+                source_link("Teacher Workforce Model (TWM)", parent_publication)
               ),
               measure_choices = choices_subject_measure,
               breakdown_choices = choices_subject_breakdown,
@@ -410,7 +410,7 @@ wider_metrics_tab_panel <- function() {
                 gov_text(strong("Teaching hours")),
                 gov_text(
                   "The number of hours taught in each subject in state-funded secondary schools, from ",
-                  "the teacher workforce model (TWM). 'All subjects' is the number of hours taught ",
+                  "the Teacher Workforce Model (TWM). 'All subjects' is the number of hours taught ",
                   "across all subjects."
                 )
               )

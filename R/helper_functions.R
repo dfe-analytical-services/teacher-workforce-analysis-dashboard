@@ -354,7 +354,7 @@ swc_percent_accuracy <- function(measure) {
 # --------------------------------------------------------------------------------------
 #
 # Teacher training and recruitment measures come from the Initial Teacher Training Census or Initial Teacher Training Performance Profiles, and teaching
-# hours come from the teacher workforce model (TWM); all other measures come from
+# hours come from the Teacher Workforce Model (TWM); all other measures come from
 # the School Workforce Census (SWC).
 #
 # param: measure A character string, a measure name

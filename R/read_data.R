@@ -612,9 +612,9 @@ itt_measure_names <- c(
   )
 )
 
-# Teaching hours on the Subject-level teacher supply tab come from the teacher workforce
-# model (TWM) rather than the SWC
-twm_source <- "teacher workforce model (TWM)"
+# Teaching hours on the Subject-level teacher supply tab come from the Teacher Workforce
+# Model (TWM) rather than the SWC
+twm_source <- "Teacher Workforce Model (TWM)"
 
 # Data source of each PGITT measure, as shown in chart captions
 itt_census_source <- "Initial Teacher Training Census"
@@ -1177,7 +1177,7 @@ read_swc_subject_long <- function(
 }
 
 # Read TWM teaching hours dataset
-# Hours taught, from the teacher workforce model (TWM), kept as whole hours
+# Hours taught, from the Teacher Workforce Model (TWM), kept as whole hours
 
 read_swc_teaching_hours <- function(
   file = paste0("data/19_swc_teaching_hours_", swc_data_date, ".parquet")

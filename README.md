@@ -5,7 +5,7 @@
 ## Introduction
 
 This dashboard provides an accessible explanation of how postgraduate initial teacher training (PGITT)
-trainee need is estimated using the Department for Education’s teacher workforce model.
+trainee need is estimated using the Department for Education’s Teacher Workforce Model.
 It allows users to explore how projections of pupil numbers influence the future teacher demand trajectory 
 for both primary and secondary state-funded schools in England as well as the 
 inflows and outflows to the teacher workforce, both historical and forecast, and how these relate to PGITT trainee need. 

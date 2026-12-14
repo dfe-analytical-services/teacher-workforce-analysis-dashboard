@@ -54,7 +54,7 @@ teacher_demand_tab_panel <- function() {
                   tags$li(
                     gov_text(
                       actionLink("link_to_pgitt_need_calc", "PGITT trainee need calculation"),
-                      " shows a flow chart illustrating how the teacher workforce model estimates ",
+                      " shows a flow chart illustrating how the Teacher Workforce Model estimates ",
                       "teacher demand trajectories and PGITT trainee need."
                     )
                   ),
@@ -87,8 +87,8 @@ teacher_demand_tab_panel <- function() {
                 ),
                 gov_text(
                   "It is designed to help users understand how teacher demand trajectories and PGITT ",
-                  "trainee need is estimated using the Department for Education’s teacher workforce ",
-                  "model (TWM). The dashboard also highlights the key factors driving changes in PGITT ",
+                  "trainee need is estimated using the Department for Education’s Teacher Workforce ",
+                  "Model (TWM). The dashboard also highlights the key factors driving changes in PGITT ",
                   "trainee need and provides greater transparency around the model’s forecasted inflows and outflows."
                 ),
                 gov_text(
@@ -108,7 +108,7 @@ teacher_demand_tab_panel <- function() {
                 tags$ul(
                   tags$li(
                     gov_text(
-                      "The inputs to the teacher workforce model are the most timely data available as ",
+                      "The inputs to the Teacher Workforce Model are the most timely data available as ",
                       "of February 2026. They have been presented within this part of the dashboard as the ",
                       "data used to estimate 2026/27 PGITT trainee need."
                     ),
@@ -207,7 +207,7 @@ teacher_demand_tab_panel <- function() {
                 gov_text(
                   "This section shows historic trends in pupil and teacher numbers (including ",
                   "unqualified teachers), alongside projections of both future pupil numbers and the ",
-                  "resulting demand for teachers as calculated by the teacher workforce model. ",
+                  "resulting demand for teachers as calculated by the Teacher Workforce Model. ",
                   "All numbers are in full-time equivalent (FTE) and cover state-funded primary ",
                   "and state-funded secondary schools in England."
                 ),
@@ -386,7 +386,7 @@ teacher_demand_tab_panel <- function() {
                   level = 2, size = "m"
                 ),
                 gov_text(
-                  "This year, the teacher workforce model has estimated PGITT trainee need ",
+                  "This year, the Teacher Workforce Model has estimated PGITT trainee need ",
                   "for 2026/27 courses. This refers to trainees that will be recruited during 2025/26, to start ",
                   "training in September 2026, to become newly qualified teachers in 2027/28, entering ",
                   "the teacher workforce in September 2027."
@@ -400,7 +400,7 @@ teacher_demand_tab_panel <- function() {
                     tags$img(
                       src   = "pgitt_trainee_need_26_27_calculation_flow_chart.svg",
                       alt   = "Schematic of how teacher demand trajectories and postgraduate
-                      initial teacher training trainee need for 2026/27 is estimated by the teacher workforce model",
+                      initial teacher training trainee need for 2026/27 is estimated by the Teacher Workforce Model",
                       style = "width:100%; height:auto; display:block;"
                     )
                   )
@@ -413,7 +413,7 @@ teacher_demand_tab_panel <- function() {
                   bslib::card_body(
                     # Intro paragraph
                     gov_text(
-                      "This diagram shows how the teacher workforce model (TWM) estimates the number of ",
+                      "This diagram shows how the Teacher Workforce Model (TWM) estimates the number of ",
                       "postgraduate initial teacher training (PGITT) trainees needed for 2026/27 for state-funded ",
                       "primary schools and for state-funded secondary schools for each secondary subject. ",
                       "The process happens in two main steps:"
@@ -538,7 +538,7 @@ teacher_demand_tab_panel <- function() {
                 ),
                 gov_text(
                   "PGITT trainee need by phase and secondary subject, and how this has changed over time from ",
-                  pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], ", as estimated by the teacher workforce model."
+                  pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], ", as estimated by the Teacher Workforce Model."
                 ),
                 bslib::layout_columns(
                   col_widths = bslib::breakpoints(md = c(12, 12), lg = c(8, 4)),
@@ -811,7 +811,7 @@ teacher_demand_tab_panel <- function() {
                       ),
                       gov_text(
                         strong("2025/26 PGITT need: "),
-                        "Last year’s PGITT trainee need as estimated by the teacher workforce model."
+                        "Last year’s PGITT trainee need as estimated by the Teacher Workforce Model."
                       ),
                       gov_text(
                         strong("Demand growth YOY: "),
@@ -896,7 +896,7 @@ teacher_demand_tab_panel <- function() {
                       ),
                       gov_text(
                         strong("2026/27 PGITT need: "),
-                        "This year’s PGITT trainee need as estimated by the teacher workforce model."
+                        "This year’s PGITT trainee need as estimated by the Teacher Workforce Model."
                       )
                     )
                   )
@@ -917,7 +917,7 @@ teacher_demand_tab_panel <- function() {
                 heading_text("Flow trajectories", level = 2, size = "m"),
                 gov_text(
                   "Trajectories of inflows and outflows to the teacher workforce as estimated ",
-                  "by the teacher workforce model."
+                  "by the Teacher Workforce Model."
                 ),
                 bslib::layout_columns(
                   col_widths = bslib::breakpoints(md = c(12, 12), lg = c(8, 4)),
@@ -1008,7 +1008,7 @@ teacher_demand_tab_panel <- function() {
                       bslib::card_header(gov_text("About this graph")),
                       bslib::card_body(
                         gov_text(
-                          "The teacher workforce model uses trajectories of inflows into and outflows from the ",
+                          "The Teacher Workforce Model uses trajectories of inflows into and outflows from the ",
                           "teacher workforce to estimate future PGITT trainee need by phase and secondary ",
                           "subject. These trajectories are in part based on historical data. "
                         ),
