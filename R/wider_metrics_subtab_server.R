@@ -9,7 +9,7 @@
 # Each tab has the same layout (chart, table and download views with a measure
 # filter), so the server logic is written once here and registered per tab with
 # a prefix. The prefix is used to build the input / output IDs, which must
-# match those created by swc_tab_panel() in R/ui_panels/swc_tab_ui.R:
+# match those created by wider_metrics_subtab_panel() in R/ui_panels/wider_metrics_subtab_ui.R:
 #
 #   filter_<prefix>_measure       measure filter
 #   filter_<prefix>_teacher_type  optional teacher type filter (pupil to teacher ratio)
@@ -46,7 +46,7 @@
 # param: data_date Date the data files were produced (yyyy-mm-dd), added to
 #        download file names
 
-swc_tab_server <- function(
+wider_metrics_subtab_server <- function(
   input,
   output,
   session,

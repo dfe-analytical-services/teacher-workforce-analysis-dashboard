@@ -1275,13 +1275,13 @@ server <- function(input, output, session) {
 
   # The tabs of the Wider teacher supply metrics section all show measures over time
   # with the same chart / table / download layout. The outputs for each are registered
-  # by swc_tab_server() (see R/swc_tab_server.R) using the matching prefix from
-  # swc_tab_panel() in the UI.
+  # by wider_metrics_subtab_server() (see R/wider_metrics_subtab_server.R) using the matching prefix from
+  # wider_metrics_subtab_panel() in the UI.
 
   # Teacher training and recruitment: PGITT trainees and percentage of need met
   # (Initial Teacher Training Census), and trainees that achieved QTS and were teaching
   # (Initial Teacher Training Performance Profiles)
-  swc_tab_server(
+  wider_metrics_subtab_server(
     input,
     output,
     session,
@@ -1293,7 +1293,7 @@ server <- function(input, output, session) {
 
   # Teacher retention and turnover: entrant and leaver rates, and teachers still in
   # service after qualifying
-  swc_tab_server(
+  wider_metrics_subtab_server(
     input,
     output,
     session,
@@ -1303,7 +1303,7 @@ server <- function(input, output, session) {
 
   # Teacher supply and sufficiency: pupil to teacher ratios, vacancy rates and
   # occasional teachers
-  swc_tab_server(
+  wider_metrics_subtab_server(
     input,
     output,
     session,
@@ -1314,7 +1314,7 @@ server <- function(input, output, session) {
 
   # Teacher qualifications and expertise: QTS, and the specialism rate for the
   # selected subject (the subject filter only applies to the specialism rate)
-  swc_tab_server(
+  wider_metrics_subtab_server(
     input,
     output,
     session,
@@ -1327,7 +1327,7 @@ server <- function(input, output, session) {
   # Subject-level teacher supply: teachers per 1,000 pupils and teaching hours for the
   # selected subject (including 'All subjects'). The subjects available differ by
   # measure, and the chart y axis scales to the selected subject
-  swc_tab_server(
+  wider_metrics_subtab_server(
     input,
     output,
     session,

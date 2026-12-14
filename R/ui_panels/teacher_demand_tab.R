@@ -5,7 +5,7 @@
 #
 # # ---------------------------------------------------------------------------------------------------------------
 
-twm_tab_panel <- function() {
+teacher_demand_tab_panel <- function() {
   bslib::nav_panel(
     "Teacher demand and PGITT need",
     gov_main_layout(

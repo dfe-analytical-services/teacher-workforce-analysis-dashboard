@@ -97,7 +97,7 @@ ui <- function(input, output, session) {
     # dashboard pages, standard (narrower) for the text-only pages
     bslib::navset_hidden(
       id = "navlistPanel",
-      twm_tab_panel(),
+      teacher_demand_tab_panel(),
       wider_metrics_tab_panel(),
       user_guide_panel(),
       dash_a11y_panel(),

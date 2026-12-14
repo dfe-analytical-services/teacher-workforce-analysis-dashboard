@@ -7,7 +7,7 @@
 #
 # Each tab has the same layout: chart / table / download views on the left, and a measure filter
 # with an "About this graph" box on the right, followed by a definitions box.
-# The matching server logic is swc_tab_server() in R/swc_tab_server.R. The prefix is used to build
+# The matching server logic is wider_metrics_subtab_server() in R/wider_metrics_subtab_server.R. The prefix is used to build
 # the input / output IDs, so must be the same in both.
 #
 # # ---------------------------------------------------------------------------------------------------------------
@@ -37,7 +37,7 @@
 #        to the School Workforce Census publication
 # param: data_updated Date the data was last updated, in d/m/yyyy format
 
-swc_tab_panel <- function(
+wider_metrics_subtab_panel <- function(
   prefix,
   title,
   intro,

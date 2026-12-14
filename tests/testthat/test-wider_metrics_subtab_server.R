@@ -1,5 +1,5 @@
 # =============================================================================
-# Tests for swc_tab_server(), the shared server logic for the tabs of the Wider
+# Tests for wider_metrics_subtab_server(), the shared server logic for the tabs of the Wider
 # teacher supply metrics section.
 #
 # Each test registers the tab outputs in a minimal server so they can be
@@ -26,7 +26,7 @@ test_that("each tab's outputs and downloads work for every measure", {
       tab <- tabs[[prefix]]
 
       server_fn <- function(input, output, session) {
-        swc_tab_server(
+        wider_metrics_subtab_server(
           input,
           output,
           session,
@@ -73,7 +73,7 @@ test_that("each tab's outputs and downloads work for every measure", {
 
 test_that("the qualifications tab shows the selected subject alongside 'All subjects' for the specialism rate", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,
@@ -123,7 +123,7 @@ test_that("the qualifications tab shows the selected subject alongside 'All subj
 
 test_that("the qualifications tab's subject filter only applies to the specialism rate", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,
@@ -165,7 +165,7 @@ test_that("the qualifications tab's subject filter only applies to the specialis
 
 test_that("the subject tab shows one subject at a time for every measure, including the overall figure", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,
@@ -206,7 +206,7 @@ test_that("the subject tab shows one subject at a time for every measure, includ
 
 test_that("the occasional teachers download holds whole-number headcounts, not percentages", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,
@@ -238,7 +238,7 @@ test_that("the occasional teachers download holds whole-number headcounts, not p
 
 test_that("the pupil to teacher ratio is one measure, with a teacher type filter choosing the dataset", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,
@@ -274,7 +274,7 @@ test_that("the pupil to teacher ratio is one measure, with a teacher type filter
 
 test_that("the teacher training and recruitment download names the ITT data and shows whole percentages", {
   server_fn <- function(input, output, session) {
-    swc_tab_server(
+    wider_metrics_subtab_server(
       input,
       output,
       session,

@@ -104,7 +104,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            swc_tab_panel(
+            wider_metrics_subtab_panel(
               prefix = "training",
               title = "Teacher training and recruitment",
               data_source = "Initial Teacher Training Census and Initial Teacher Training Performance Profiles",
@@ -173,7 +173,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            swc_tab_panel(
+            wider_metrics_subtab_panel(
               prefix = "retention",
               title = "Teacher retention and turnover",
               intro = gov_text(
@@ -253,7 +253,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            swc_tab_panel(
+            wider_metrics_subtab_panel(
               prefix = "supply",
               title = "Teacher supply and sufficiency",
               intro = gov_text(
@@ -311,7 +311,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            swc_tab_panel(
+            wider_metrics_subtab_panel(
               prefix = "qualifications",
               title = "Teacher qualifications and expertise",
               intro = gov_text(
@@ -365,7 +365,7 @@ wider_metrics_tab_panel <- function() {
 
             #####################################################################
 
-            swc_tab_panel(
+            wider_metrics_subtab_panel(
               prefix = "subject",
               title = "Subject-level teacher supply",
               intro = gov_text(
