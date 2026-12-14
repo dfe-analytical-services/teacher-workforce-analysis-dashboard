@@ -249,6 +249,10 @@ test_that("chart captions name the Initial Teacher Training Census or Initial Te
     "Teacher Workforce Model (TWM)"
   )
   expect_equal(
+    swc_data_source(swc_subject_measure_names[["teachers_per_1000"]]),
+    "Teacher Workforce Model (TWM)"
+  )
+  expect_equal(
     swc_data_source(swc_subject_measure_names[["specialism"]]),
     "School Workforce Census (SWC)"
   )

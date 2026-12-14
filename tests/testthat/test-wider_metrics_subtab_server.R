@@ -170,7 +170,7 @@ test_that("the subject tab shows one subject at a time for every measure, includ
       output,
       session,
       prefix = "subject",
-      data = swc_subject_data,
+      data = twm_subject_data,
       breakdown_filter = TRUE,
       breakdown_choices_by_measure = choices_subject_breakdown_by_measure
     )
@@ -304,38 +304,6 @@ test_that("the teacher training and recruitment download names the ITT data and 
     session$setInputs(filter_training_measure = itt_measure_names[["trainees"]])
     csv_trainees <- utils::read.csv(output$download_training_measures, check.names = FALSE)
     expect_equal(names(csv_trainees), c("Measure", "Academic year", "Primary", "Secondary"))
-  })
-})
-
-test_that("the subject-level download names the TWM for teaching hours and the SWC for other measures", {
-  server_fn <- function(input, output, session) {
-    wider_metrics_subtab_server(
-      input,
-      output,
-      session,
-      prefix = "subject",
-      data = swc_subject_data,
-      breakdown_filter = TRUE,
-      breakdown_choices_by_measure = choices_subject_breakdown_by_measure,
-      file_prefix = function(measure) {
-        if (identical(swc_data_source(measure), twm_source)) "twm" else "swc"
-      },
-      data_date = function(measure) {
-        if (identical(swc_data_source(measure), twm_source)) twm_data_date else swc_data_date
-      }
-    )
-  }
-
-  shiny::testServer(server_fn, {
-    session$setInputs(
-      filter_subject_measure = swc_subject_measure_names[["teaching_hours"]],
-      filter_subject_breakdown = swc_subject_overall,
-      file_type_subject = "CSV (Up to 1 MB)"
-    )
-    expect_true(file.exists(suppressWarnings(output$download_subject_measures)))
-
-    session$setInputs(filter_subject_measure = swc_subject_measure_names[["teachers_per_1000"]])
-    expect_true(file.exists(suppressWarnings(output$download_subject_measures)))
   })
 })
 

@@ -590,7 +590,7 @@ swc_subject_measure_names <- c(
   teachers_per_1000 = "Teachers per 1,000 pupils"
 )
 
-# Teachers per 1,000 pupils is a ratio rather than a percentage rate
+# Teachers per 1,000 pupils is a ratio rather than a percentage rate. It is on an FTE basis, not headcount
 swc_ratio_measures <- c(
   swc_ratio_measures,
   swc_subject_measure_names["teachers_per_1000"]
@@ -612,8 +612,8 @@ itt_measure_names <- c(
   )
 )
 
-# Teaching hours on the Subject-level teacher supply tab come from the Teacher Workforce
-# Model (TWM) rather than the SWC
+# Teaching hours and teachers per 1,000 pupils (full-time equivalent (FTE) teachers) on the
+# Subject-level teacher supply tab come from the Teacher Workforce Model (TWM) rather than the SWC
 twm_source <- "Teacher Workforce Model (TWM)"
 
 # Data source of each PGITT measure, as shown in chart captions
@@ -1047,9 +1047,9 @@ read_swc_specialism <- function(
     arrange(start_year, breakdown)
 }
 
-# Read a long format subject dataset (SWC teachers per 1,000 pupils or TWM teaching hours)
+# Read a long format TWM subject dataset (FTE teachers per 1,000 pupils or teaching hours)
 #
-# Teaching hours and teachers per 1,000 pupils are supplied in long format
+# Teaching hours and FTE teachers per 1,000 pupils are supplied in long format
 # (one row per academic year and subject, with columns 'Academic year',
 # 'School phase', 'Subject' and 'Value'). The files only cover secondary
 # schools. 'Total' in the files
@@ -1190,11 +1190,12 @@ read_twm_teaching_hours <- function(
   )
 }
 
-# Read SWC teachers per 1,000 pupils dataset
+# Read TWM teachers per 1,000 pupils dataset
+# Full-time equivalent (FTE) teachers, not headcount
 # Values are published to 2 dp, and some subjects are small (below 0.1)
 
-read_swc_teachers_per_1000 <- function(
-  file = paste0("data/20_swc_teachers_per_1000_pupils_", swc_data_date, ".parquet")
+read_twm_teachers_per_1000 <- function(
+  file = paste0("data/20_twm_teachers_per_1000_pupils_", twm_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,

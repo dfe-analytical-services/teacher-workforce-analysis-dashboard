@@ -1063,7 +1063,7 @@ test_that("read_twm_teaching_hours() reads long format counts, relabelling 'Tota
   expect_equal(unique(out$start_year), c(2023L, 2024L))
 })
 
-test_that("read_swc_teachers_per_1000() keeps 2 dp and errors on missing columns", {
+test_that("read_twm_teachers_per_1000() keeps 2 dp and errors on missing columns", {
   input <- tibble::tibble(
     `Academic year` = "2024/25",
     `School phase` = "Secondary",
@@ -1071,13 +1071,13 @@ test_that("read_swc_teachers_per_1000() keeps 2 dp and errors on missing columns
     Value = c(59.8123, 0.0796)
   )
 
-  out <- expect_no_warning(read_swc_teachers_per_1000(write_test_parquet(input)))
+  out <- expect_no_warning(read_twm_teachers_per_1000(write_test_parquet(input)))
 
   expect_equal(out$value, c(59.81, 0.08))
   expect_equal(unique(out$measure), swc_subject_measure_names[["teachers_per_1000"]])
 
   expect_error(
-    read_swc_teachers_per_1000(write_test_parquet(input[c("Academic year", "Value")])),
+    read_twm_teachers_per_1000(write_test_parquet(input[c("Academic year", "Value")])),
     regexp = "Missing required columns"
   )
 })
@@ -1117,8 +1117,8 @@ test_that("real teaching hours and teachers per 1,000 pupils files load with the
     read_twm_teaching_hours(find_file("^[0-9]+_twm_teaching_hours_.*[.]parquet$"))
   )
   per_1000 <- expect_no_warning(
-    read_swc_teachers_per_1000(
-      find_file("^[0-9]+_swc_teachers_per_1000_pupils_.*[.]parquet$")
+    read_twm_teachers_per_1000(
+      find_file("^[0-9]+_twm_teachers_per_1000_pupils_.*[.]parquet$")
     )
   )
 

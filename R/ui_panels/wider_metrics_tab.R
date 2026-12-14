@@ -5,8 +5,8 @@
 # Teacher training and recruitment, Teacher retention and turnover, Teacher supply and sufficiency,
 # Teacher qualifications and expertise, and Subject-level teacher supply.
 # (Teacher training and recruitment uses data from the Initial Teacher Training Census and Initial Teacher
-# Training Performance Profiles. The others use data from the School Workforce Census, except for teaching
-# hours in Subject-level teacher supply, which come from the Teacher Workforce Model)
+# Training Performance Profiles. Subject-level teacher supply uses data from the Teacher Workforce Model.
+# The others use data from the School Workforce Census)
 #
 # # ---------------------------------------------------------------------------------------------------------------
 
@@ -80,17 +80,16 @@ wider_metrics_tab_panel <- function() {
                   tags$li(
                     gov_text(
                       actionLink("link_to_subject_metrics", "Subject-level teacher supply"),
-                      " shows teachers per 1,000 pupils and teaching hours for secondary subjects, using data ",
-                      "from the School Workforce Census (SWC) and, for teaching hours, the Teacher Workforce ",
-                      "Model (TWM)."
+                      " shows full-time equivalent (FTE) teachers per 1,000 pupils and teaching hours for ",
+                      "secondary subjects, using data from the Teacher Workforce Model (TWM)."
                     )
                   )
                 ),
                 gov_text(
                   "The teacher retention and turnover, teacher supply and sufficiency, teacher qualifications ",
-                  "and expertise, and subject-level teacher supply metrics use data from the School Workforce ",
-                  "Census (SWC), except for teaching hours, which come from the Teacher Workforce Model ",
-                  "(TWM) used in the Teacher demand and PGITT need section of this dashboard. The teacher ",
+                  "and expertise metrics use data from the School Workforce Census (SWC). The subject-level ",
+                  "teacher supply metrics use data from the Teacher Workforce Model (TWM) used in the ",
+                  "Teacher demand and PGITT need section of this dashboard. The teacher ",
                   "training and recruitment metrics use data from the Initial Teacher Training Census and ",
                   "Initial Teacher Training Performance Profiles. Figures cover England."
                 )
@@ -361,7 +360,7 @@ wider_metrics_tab_panel <- function() {
             #####################################################################
 
             #   Subject-level teacher supply tab
-            #   (data from the School Workforce Census and the Teacher Workforce Model)
+            #   (data from the Teacher Workforce Model)
 
             #####################################################################
 
@@ -369,23 +368,15 @@ wider_metrics_tab_panel <- function() {
               prefix = "subject",
               title = "Subject-level teacher supply",
               intro = gov_text(
-                "This section shows historic trends in teachers per 1,000 pupils and teaching hours ",
-                "for secondary subjects. ",
-                "Teachers per 1,000 pupils come from the School Workforce Census (SWC). Teaching hours ",
-                "come from the Teacher Workforce Model (TWM) used in the other sections of this ",
-                "dashboard. The source of the selected measure is stated below the chart. ",
+                "This section shows historic trends in full-time equivalent (FTE) teachers per 1,000 ",
+                "pupils and teaching hours for secondary subjects. All of the data in this section comes ",
+                "from the Teacher Workforce Model (TWM) used in the other sections of this dashboard, ",
+                "rather than from the School Workforce Census (SWC). ",
                 "Figures cover state-funded secondary schools in England."
               ),
-              data_updated = tagList(
-                "teachers per 1,000 pupils ", swc_data_updated,
-                "; teaching hours ", twm_data_updated
-              ),
-              data_source = "School Workforce Census (SWC) and Teacher Workforce Model (TWM)",
-              data_source_link = tagList(
-                source_link("School Workforce Census (SWC)", swc_publication_url),
-                " and ",
-                source_link("Teacher Workforce Model (TWM)", parent_publication)
-              ),
+              data_source = "Teacher Workforce Model (TWM)",
+              data_source_link = source_link("Teacher Workforce Model (TWM)", parent_publication),
+              data_updated = twm_data_updated,
               measure_choices = choices_subject_measure,
               breakdown_choices = choices_subject_breakdown,
               breakdown_label = "Select a subject:",
@@ -400,7 +391,7 @@ wider_metrics_tab_panel <- function() {
                   "a different measure is selected. The selected subject is kept if it is available."
                 ),
                 gov_text(
-                  "Teaching hours are shown as a number of hours and teachers per 1,000 pupils as a number. ",
+                  "Teaching hours are shown as a number of hours and FTE teachers per 1,000 pupils as a number. ",
                   "The y axis starts at zero and its upper limit changes to fit the selected subject, so it ",
                   "is not comparable between subjects."
                 )
@@ -408,8 +399,9 @@ wider_metrics_tab_panel <- function() {
               definitions = tagList(
                 gov_text(strong("Teachers per 1,000 pupils")),
                 gov_text(
-                  "The number of teachers (headcount) teaching each subject in state-funded secondary ",
-                  "schools for every 1,000 pupils. 'All subjects' is the figure across all subjects."
+                  "The number of full-time equivalent (FTE) teachers, rather than the headcount of ",
+                  "teachers, teaching each subject in state-funded secondary schools for every 1,000 ",
+                  "pupils. 'All subjects' is the figure across all subjects."
                 ),
                 gov_text(strong("Teaching hours")),
                 gov_text(

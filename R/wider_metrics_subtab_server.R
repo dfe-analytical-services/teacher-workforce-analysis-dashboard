@@ -2,7 +2,7 @@
 # Server logic shared by the tabs of the Wider teacher supply metrics section,
 # which show measures over time: Teacher retention and turnover, Teacher supply
 # and sufficiency, Teacher qualifications and expertise, and Subject-level teacher
-# supply (School Workforce Census and Teacher Workforce Model data). Also used by the Teacher training
+# supply (the last using Teacher Workforce Model data). Also used by the Teacher training
 # and recruitment tab, which has the same layout but uses data from the Initial
 # Teacher Training Census and Initial Teacher Training Performance Profiles.
 #
@@ -42,12 +42,9 @@
 # param: teacher_type_filter If TRUE the tab has a teacher type filter, used to
 #        choose between the pupil to teacher ratio datasets (qualified teachers
 #        only, or qualified and unqualified teachers)
-# param: file_prefix Start of the download file names, naming the data source.
-#        Either a character string, or a function of the selected measure name
-#        for tabs where the data source differs between measures
+# param: file_prefix Start of the download file names, naming the data source
 # param: data_date Date the data files were produced (yyyy-mm-dd), added to
-#        download file names. Either a character string, or a function of the
-#        selected measure name
+#        download file names
 
 wider_metrics_subtab_server <- function(
   input,
@@ -70,13 +67,6 @@ wider_metrics_subtab_server <- function(
   # Turn a label into something safe to use in a file name
   slug <- function(x) {
     gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(x)))
-  }
-
-  # File prefix and data date for a measure (these can differ between measures
-  # on one tab, e.g. teaching hours come from the TWM and the other measures on
-  # the Subject-level teacher supply tab from the SWC)
-  resolve_for_measure <- function(x, measure) {
-    if (is.function(x)) x(measure) else x
   }
 
   # Selected measure, as named in the data. The pupil to teacher ratio is one
@@ -355,10 +345,10 @@ wider_metrics_subtab_server <- function(
       # make file name which adds the selected measure (and breakdown)
       file_name <- paste(
         c(
-          resolve_for_measure(file_prefix, selected_measure()),
+          file_prefix,
           slug(selected_measure()),
           if (!is.null(selected_breakdown())) slug(selected_breakdown()),
-          resolve_for_measure(data_date, selected_measure())
+          data_date
         ),
         collapse = "_"
       )
@@ -391,11 +381,11 @@ wider_metrics_subtab_server <- function(
       } else {
         # JPEG: save static ggplot.
         tmp_file <- tempfile(paste0(
-          resolve_for_measure(file_prefix, selected_measure()),
+          file_prefix,
           "_",
           prefix,
           "_",
-          resolve_for_measure(data_date, selected_measure()),
+          data_date,
           ".jpeg"
         ))
         ggplot2::ggsave(

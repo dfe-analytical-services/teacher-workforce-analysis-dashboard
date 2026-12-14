@@ -354,7 +354,7 @@ swc_percent_accuracy <- function(measure) {
 # --------------------------------------------------------------------------------------
 #
 # Teacher training and recruitment measures come from the Initial Teacher Training Census or Initial Teacher Training Performance Profiles, and teaching
-# hours come from the Teacher Workforce Model (TWM); all other measures come from
+# hours and teachers per 1,000 pupils come from the Teacher Workforce Model (TWM); all other measures come from
 # the School Workforce Census (SWC).
 #
 # param: measure A character string, a measure name
@@ -368,7 +368,7 @@ swc_data_source <- function(measure) {
 
   if (measure %in% names(itt_measure_sources)) {
     itt_measure_sources[[measure]]
-  } else if (identical(measure, swc_subject_measure_names[["teaching_hours"]])) {
+  } else if (measure %in% swc_subject_measure_names[c("teaching_hours", "teachers_per_1000")]) {
     twm_source
   } else {
     "School Workforce Census (SWC)"

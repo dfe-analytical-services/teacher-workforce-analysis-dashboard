@@ -157,12 +157,8 @@ server <- function(input, output, session) {
       "Percentage of teachers with qualified teacher status and proportion of secondary subject hours taught by a teacher with a relevant post A level qualification (specialism rate) charts",
       swc_data_updated,
       "Subject-level teacher supply",
-      swc_link,
-      "Teachers per 1,000 pupils charts",
-      swc_data_updated,
-      "Subject-level teacher supply",
       parent_pub_link,
-      "Teaching hours charts",
+      "Full-time equivalent (FTE) teachers per 1,000 pupils and teaching hours charts",
       twm_data_updated
     )
 
@@ -1332,16 +1328,12 @@ server <- function(input, output, session) {
     output,
     session,
     prefix = "subject",
-    data = swc_subject_data,
+    data = twm_subject_data,
     breakdown_filter = TRUE,
     breakdown_choices_by_measure = choices_subject_breakdown_by_measure,
-    # Teaching hours come from the TWM, the other measures on this tab from the SWC
-    file_prefix = function(measure) {
-      if (identical(swc_data_source(measure), twm_source)) "twm" else "swc"
-    },
-    data_date = function(measure) {
-      if (identical(swc_data_source(measure), twm_source)) twm_data_date else swc_data_date
-    }
+    # Both measures on this tab come from the TWM
+    file_prefix = "twm",
+    data_date = twm_data_date
   )
 
   # Dashboard navigation --------------------------------------------------------------------------------------------

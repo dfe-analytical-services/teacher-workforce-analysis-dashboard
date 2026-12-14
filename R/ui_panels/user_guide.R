@@ -104,9 +104,9 @@ user_guide_panel <- function() {
             ),
             tags$li(
               gov_text(
-                "View teachers per 1,000 pupils and teaching hours for secondary subjects in the ",
-                "subject-level teacher supply tab. This tab uses data from the School Workforce ",
-                "Census (SWC), except for teaching hours, which come from the Teacher Workforce Model (TWM)."
+                "View full-time equivalent (FTE) teachers per 1,000 pupils and teaching hours for secondary ",
+                "subjects in the subject-level teacher supply tab. This tab uses data from the Teacher ",
+                "Workforce Model (TWM)."
               )
             )
           ),

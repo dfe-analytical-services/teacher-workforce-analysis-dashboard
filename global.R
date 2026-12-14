@@ -314,7 +314,7 @@ swc_specialism <- read_swc_specialism()
 
 twm_teaching_hours <- read_twm_teaching_hours()
 
-swc_teachers_per_1000 <- read_swc_teachers_per_1000()
+twm_teachers_per_1000 <- read_twm_teachers_per_1000()
 
 # Choices for the teacher type filter, shown when the pupil to teacher ratio is selected
 
@@ -367,14 +367,14 @@ choices_qualifications_breakdown <- choices_qualifications_breakdown_by_measure[
 # Each measure has its own list of subjects, so the subject filter is updated when
 # the measure changes
 
-swc_subject_data <- bind_rows(swc_teachers_per_1000, twm_teaching_hours)
+twm_subject_data <- bind_rows(twm_teachers_per_1000, twm_teaching_hours)
 
 choices_subject_measure <- unname(
   swc_subject_measure_names[c("teachers_per_1000", "teaching_hours")]
 )
 
 choices_subject_breakdown_by_measure <- swc_breakdown_choices_by_measure(
-  swc_subject_data,
+  twm_subject_data,
   choices_subject_measure
 )
 
