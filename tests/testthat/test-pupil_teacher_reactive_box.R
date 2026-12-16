@@ -2,7 +2,7 @@
 # Unit tests for pupil–teacher summary helper functions
 #
 # These tests ensure that:
-#   • pupil and teacher changes between 2024 and 2027 are calculated correctly
+#   • pupil and teacher changes between two start years are calculated correctly
 #   • percentage changes are computed as expected
 #   • summary text is generated with correct wording and formatting
 #   • increase and decrease scenarios are handled correctly
@@ -10,7 +10,7 @@
 #   • errors are raised when required year data is missing
 #
 # Functions under test:
-#   • calc_pt_change_24_to_27()
+#   • calc_pt_change()
 #   • build_pupil_teacher_summary()
 # -----------------------------------------------------------------------------------------------------------------
 
@@ -25,9 +25,9 @@ test_df_increase <- tibble::tibble(
 
 # Test: calculation of absolute and percentage changes ------------------------------------------------------------
 
-test_that("calc_pt_change_24_to_27 computes correct differences and percentages", {
+test_that("calc_pt_change computes correct differences and percentages", {
   # Run calculation helper
-  result <- calc_pt_change_24_to_27(test_df_increase)
+  result <- calc_pt_change(test_df_increase, from_year = 2024, to_year = 2027)
 
   # Extract the 2027 row where differences are defined
   df_27 <- result[result$start_year == 2027, ]
@@ -51,7 +51,7 @@ test_that("calc_pt_change_24_to_27 computes correct differences and percentages"
 test_that("build_pupil_teacher_summary creates correct text for increases", {
   # Create summary text using increasing data
   summary_text <- build_pupil_teacher_summary(
-    calc_pt_change_24_to_27(test_df_increase)
+    calc_pt_change(test_df_increase, from_year = 2024, to_year = 2027)
   )
 
   # Verify correct directional language and formatting, including phase
@@ -82,7 +82,7 @@ test_that("build_pupil_teacher_summary handles decreases correctly", {
 
   # Create summary text for decreasing scenario
   summary_text <- build_pupil_teacher_summary(
-    calc_pt_change_24_to_27(test_df_decrease)
+    calc_pt_change(test_df_decrease, from_year = 2024, to_year = 2027)
   )
 
   # Check directional wording switches appropriately, including phase
@@ -116,7 +116,7 @@ test_that(
     )
 
     summary_text <- build_pupil_teacher_summary(
-      calc_pt_change_24_to_27(test_df_rounding)
+      calc_pt_change(test_df_rounding, from_year = 2024, to_year = 2027)
     )
 
     # .5 values should round up to 1 dp
@@ -132,7 +132,7 @@ test_that(
 
 # Test: error handling when required comparison year is missing ---------------------------------------------------
 
-test_that("calc_pt_change_24_to_27 errors if 2027 data is missing", {
+test_that("calc_pt_change errors if 2027 data is missing", {
   # Input data missing the 2027 comparison year
   df_missing <- tibble::tibble(
     start_year = 2024,
@@ -144,7 +144,7 @@ test_that("calc_pt_change_24_to_27 errors if 2027 data is missing", {
   # Calculation should fail because data for 2027 is missing
   expect_error(
     build_pupil_teacher_summary(
-      calc_pt_change_24_to_27(df_missing)
+      calc_pt_change(df_missing, from_year = 2024, to_year = 2027)
     )
   )
 })
