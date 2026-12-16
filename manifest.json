@@ -9,6 +9,11 @@
     "content_category": null,
     "has_parameters": false
   },
+  "environment": {
+    "r": {
+      "requires": "~=4.6.0"
+    }
+  },
   "packages": {
     "AsioHeaders": {
       "Source": "CRAN",
@@ -5798,10 +5803,7 @@
       "checksum": "87ea1a829872a421170c93a82fa13ec7"
     },
     ".Rprofile": {
-      "checksum": "9eee4b8f7e41582abce8147c2fc52abb"
-    },
-    "app.R": {
-      "checksum": "4b973c9c1d2d05d1ef95a3af5a55dbfd"
+      "checksum": "1d26f3f779fe4226951bb20f20a47c83"
     },
     "data/1_pupil_teacher_numbers_2026-04-23.parquet": {
       "checksum": "51d8854903af6eaf58412f152dce9614"
@@ -5904,6 +5906,12 @@
     },
     "README.md": {
       "checksum": "061e249b2f1655e58418b00ffafe4fce"
+    },
+    "renv.lock": {
+      "checksum": "1a1d19e0571eeb0db4fa892b624020bb"
+    },
+    "server.R": {
+      "checksum": "4b973c9c1d2d05d1ef95a3af5a55dbfd"
     },
     "tests/testthat.R": {
       "checksum": "12e9b09de5275bdc13bde6ae5a82f8b1"
