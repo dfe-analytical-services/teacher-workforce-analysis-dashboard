@@ -276,12 +276,8 @@ server <- function(input, output, session) {
   # Build a reactive title for the selected school phase/subject
   # for the pupil/teacher numbers table
 
-  observe({
-    update_reactable_caption(
-      session,
-      "pupil_teacher_table",
-      caption = unique(pt_data_filtered()$phase)[1]
-    )
+  output$pupil_teacher_table_title <- renderUI({
+    heading_text(unique(pt_data_filtered()$phase)[1], level = 3, size = "s")
   })
 
   # Table: pupil/teacher numbers - interactive via govReactable
@@ -523,12 +519,8 @@ server <- function(input, output, session) {
 
   # Update the table caption to match the selected filters
 
-  observe({
-    update_reactable_caption(
-      session,
-      "pgitt_need_timeseries_table",
-      caption = pgitt_need_ts_title()
-    )
+  output$pgitt_need_ts_title_ui <- renderUI({
+    heading_text(pgitt_need_ts_title(), level = 3, size = "s")
   })
 
   # Table: PGITT trainee need timeseries table for app (interactive via govReactable)
@@ -704,12 +696,8 @@ server <- function(input, output, session) {
 
   # Render the text in heading_text format
 
-  observe({
-    update_reactable_caption(
-      session,
-      "table_pgitt_need_diff",
-      caption = drivers_title()
-    )
+  output$drivers_table_1_heading <- renderUI({
+    heading_text(drivers_title(), level = 3, size = "s")
   })
 
   # Plot builder for drivers analysis which adds title & larger text for downloads
@@ -1074,12 +1062,8 @@ server <- function(input, output, session) {
 
   # Update the table caption to match the selected filters
 
-  observe({
-    update_reactable_caption(
-      session,
-      "table_flow_trajectories",
-      caption = flow_traj_title()
-    )
+  output$flow_traj_title_table_ui <- renderUI({
+    heading_text(flow_traj_title(), level = 3, size = "s")
   })
 
   # Table: Flow trajectories table for app (interactive via reactable)

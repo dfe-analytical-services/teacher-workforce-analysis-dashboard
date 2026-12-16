@@ -233,12 +233,8 @@ wider_metrics_subtab_server <- function(
   # Update the table caption to the reactive title
   # The caption is set in the tab UI and updated here as the filters change
 
-  observe({
-    update_reactable_caption(
-      session,
-      paste0("table_", prefix, "_measures"),
-      caption = title()
-    )
+  output[[paste0("table_", prefix, "_title")]] <- renderUI({
+    heading_text(title(), level = 3, size = "s")
   })
 
   # Table: SWC measures table for app (interactive via govReactable)

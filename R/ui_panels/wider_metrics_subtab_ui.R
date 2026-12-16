@@ -85,7 +85,7 @@ wider_metrics_subtab_panel <- function(
             # Caption is updated from the server to match the selected filters
             govReactableOutput(
               paste0("table_", prefix, "_measures"),
-              caption = measure_choices[[1]],
+              caption = uiOutput(paste0("table_", prefix, "_title")),
               caption_size = "s",
               heading_level = 3L
             ),

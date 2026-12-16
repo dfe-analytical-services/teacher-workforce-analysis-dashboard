@@ -247,7 +247,7 @@ teacher_demand_tab_panel <- function() {
                     table_output = div(
                       # Caption is updated from the server to match the selected phase
                       govReactableOutput("pupil_teacher_table",
-                        caption = "Pupil and teacher numbers",
+                        caption = uiOutput("pupil_teacher_table_title"),
                         caption_size = "s",
                         heading_level = 3L
                       )
@@ -596,7 +596,7 @@ teacher_demand_tab_panel <- function() {
                     table_output = div(
                       # Caption is updated from the server to match the selected filters
                       govReactableOutput("pgitt_need_timeseries_table",
-                        caption = "PGITT trainee need time series",
+                        caption = uiOutput("pgitt_need_ts_title_ui"),
                         caption_size = "s", heading_level = 3L
                       )
                     ),
@@ -747,7 +747,7 @@ teacher_demand_tab_panel <- function() {
                     table_output = div(
                       # Caption is updated from the server to match the selected filters
                       govReactableOutput("table_pgitt_need_diff",
-                        caption = "Change in PGITT trainee need",
+                        caption = uiOutput("drivers_table_1_heading"),
                         caption_size = "s", heading_level = 3L
                       ),
                       govReactableOutput(
@@ -987,7 +987,7 @@ teacher_demand_tab_panel <- function() {
                     table_output = div(
                       # Caption is updated from the server to match the selected filters
                       govReactableOutput("table_flow_trajectories",
-                        caption = "Flow trajectories",
+                        caption = uiOutput("flow_traj_title_table_ui"),
                         caption_size = "s", heading_level = 3L
                       ),
                       gov_text(
