@@ -2,139 +2,77 @@
   "input": {
     "file_type_drivers": "JPEG (Up to 500 KB)",
     "file_type_flows": "JPEG (Up to 500 KB)",
-    "file_type_itt": "CSV (Up to 1 MB)",
     "file_type_pgitt_need": "XLSX (Up to 1 MB)",
     "file_type_pupil_teacher": "JPEG (Up to 500 KB)",
-    "file_type_quality": "CSV (Up to 1 MB)",
+    "file_type_qualifications": "CSV (Up to 1 MB)",
+    "file_type_retention": "CSV (Up to 1 MB)",
     "file_type_subject": "CSV (Up to 1 MB)",
-    "file_type_swc": "CSV (Up to 1 MB)",
+    "file_type_supply": "CSV (Up to 1 MB)",
+    "file_type_training": "CSV (Up to 1 MB)",
     "filter_flow_type": "Returners",
-    "filter_itt_measure": "Number of PGITT trainees",
     "filter_phase": "Primary",
     "filter_phase_drivers": "Secondary",
     "filter_phase_flow": "Secondary",
     "filter_phase_pgitt_need": "Primary",
-    "filter_quality_measure": "Percentage of teachers still in service after qualifying",
+    "filter_qualifications_breakdown": "All subjects",
+    "filter_qualifications_measure": "Percentage of teachers with qualified teacher status",
+    "filter_retention_measure": "Qualified teacher entrant rate",
     "filter_subject_breakdown": "All subjects",
     "filter_subject_drivers": "Religious Education",
     "filter_subject_flow": "Physics",
-    "filter_subject_measure": "Specialism rate",
+    "filter_subject_measure": "Teachers per 1,000 pupils",
     "filter_subject_pgitt_need": "Computing",
-    "filter_swc_measure": "Qualified teacher entrant rate",
-    "filter_swc_teacher_type": "Qualified teachers only",
+    "filter_supply_measure": "Pupil to teacher ratio",
+    "filter_supply_teacher_type": "Qualified teachers only",
+    "filter_training_measure": "Performance against trainee need",
     "main_tabs_drivers_analysis": "Download",
     "main_tabs_flow_trajectories": "Chart",
-    "main_tabs_itt_measures": "Chart",
     "main_tabs_pgitt_trainee_need": "Download",
     "main_tabs_pupil_teacher": "Download",
-    "main_tabs_quality_measures": "Chart",
+    "main_tabs_qualifications_measures": "Chart",
+    "main_tabs_retention_measures": "Chart",
     "main_tabs_subject_measures": "Chart",
-    "main_tabs_swc_measures": "Table",
+    "main_tabs_supply_measures": "Chart",
+    "main_tabs_training_measures": "Table",
     "twm_tabsetpanels": "Introduction",
-    "wider_metrics_tabsetpanels": "Sufficiency metrics"
+    "wider_metrics_tabsetpanels": "Teacher training and recruitment"
   },
   "output": {
-    "table_swc_measures": {
+    "table_training_measures": {
       "x": {
         "tag": {
           "name": "Reactable",
           "attribs": {
             "data": {
               "Academic year": [
-                "2011/12",
-                "2012/13",
-                "2013/14",
-                "2014/15",
-                "2015/16",
-                "2016/17",
-                "2017/18",
-                "2018/19",
                 "2019/20",
                 "2020/21",
                 "2021/22",
                 "2022/23",
                 "2023/24",
-                "2024/25"
+                "2024/25",
+                "2025/26",
+                "2026/27"
               ],
-              "Total": [
-                0.102,
-                0.113,
-                0.114,
-                0.119,
-                0.116,
-                0.113,
-                0.108,
-                0.108,
-                0.103,
-                0.093,
-                0.096,
-                0.104,
-                0.095,
-                0.092
+              "Primary": [
+                0.93,
+                1.23,
+                1.3,
+                0.91,
+                0.94,
+                0.9,
+                1.25,
+                1.72
               ],
-              "Newly qualified entrants": [
-                0.048,
-                0.054,
-                0.055,
-                0.058,
-                0.06,
-                0.057,
-                0.053,
-                0.053,
-                0.052,
-                0.045,
-                0.049,
-                0.048,
-                0.039,
-                0.038
-              ],
-              "Returners to state funded sector": [
-                0.035,
-                0.036,
-                0.037,
-                0.039,
-                0.037,
-                0.038,
-                0.038,
-                0.038,
-                0.037,
-                0.035,
-                0.031,
-                0.036,
-                0.037,
-                0.038
-              ],
-              "Deferred newly qualified entrants": [
-                0.01,
-                0.012,
-                0.009,
-                0.008,
-                0.007,
-                0.007,
-                0.006,
-                0.006,
-                0.006,
-                0.006,
-                0.009,
-                0.01,
-                0.008,
-                0.006
-              ],
-              "Entrants new to state funded sector": [
-                0.009,
-                0.01,
-                0.012,
-                0.013,
-                0.012,
-                0.011,
-                0.01,
-                0.01,
-                0.008,
-                0.007,
-                0.007,
-                0.01,
-                0.011,
-                0.011
+              "Secondary": [
+                0.83,
+                1.01,
+                0.78,
+                0.57,
+                0.48,
+                0.61,
+                0.87,
+                0.99
               ]
             },
             "columns": [
@@ -143,569 +81,47 @@
                 "name": "Academic year",
                 "type": "character",
                 "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Academic year"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
                 "html": true,
                 "na": "NA",
                 "align": "left",
-                "headerClassName": "gov-sort-header"
+                "headerClassName": "bar-sort-header"
               },
               {
-                "id": "Total",
-                "name": "Total",
+                "id": "Primary",
+                "name": "Primary",
                 "type": "numeric",
                 "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Total"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
                 "html": true,
                 "na": "NA",
                 "align": "right",
-                "headerClassName": "gov-sort-header",
+                "headerClassName": "bar-sort-header",
                 "format": {
                   "cell": {
-                    "digits": 1,
+                    "digits": 0,
                     "percent": true
                   },
                   "aggregated": {
-                    "digits": 1,
+                    "digits": 0,
                     "percent": true
                   }
                 }
               },
               {
-                "id": "Newly qualified entrants",
-                "name": "Newly qualified entrants",
+                "id": "Secondary",
+                "name": "Secondary",
                 "type": "numeric",
                 "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Newly qualified entrants"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
                 "html": true,
                 "na": "NA",
                 "align": "right",
-                "headerClassName": "gov-sort-header",
+                "headerClassName": "bar-sort-header",
                 "format": {
                   "cell": {
-                    "digits": 1,
+                    "digits": 0,
                     "percent": true
                   },
                   "aggregated": {
-                    "digits": 1,
-                    "percent": true
-                  }
-                }
-              },
-              {
-                "id": "Returners to state funded sector",
-                "name": "Returners to state funded sector",
-                "type": "numeric",
-                "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Returners to state funded sector"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "html": true,
-                "na": "NA",
-                "align": "right",
-                "headerClassName": "gov-sort-header",
-                "format": {
-                  "cell": {
-                    "digits": 1,
-                    "percent": true
-                  },
-                  "aggregated": {
-                    "digits": 1,
-                    "percent": true
-                  }
-                }
-              },
-              {
-                "id": "Deferred newly qualified entrants",
-                "name": "Deferred newly qualified entrants",
-                "type": "numeric",
-                "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Deferred newly qualified entrants"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "html": true,
-                "na": "NA",
-                "align": "right",
-                "headerClassName": "gov-sort-header",
-                "format": {
-                  "cell": {
-                    "digits": 1,
-                    "percent": true
-                  },
-                  "aggregated": {
-                    "digits": 1,
-                    "percent": true
-                  }
-                }
-              },
-              {
-                "id": "Entrants new to state funded sector",
-                "name": "Entrants new to state funded sector",
-                "type": "numeric",
-                "sortable": true,
-                "header": {
-                  "name": "button",
-                  "attribs": {
-                    "type": "button",
-                    "className": "gov-sort-button"
-                  },
-                  "children": [
-                    {
-                      "name": "span",
-                      "attribs": {
-                        "className": "gov-sort-button__label"
-                      },
-                      "children": [
-                        "Entrants new to state funded sector"
-                      ]
-                    },
-                    {
-                      "name": "svg",
-                      "attribs": {
-                        "width": "22",
-                        "height": "22",
-                        "viewBox": "0 0 22 22",
-                        "fill": "none",
-                        "focusable": "false",
-                        "aria-hidden": "true",
-                        "xmlns": "http://www.w3.org/2000/svg",
-                        "className": "gov-sort-icon"
-                      },
-                      "children": [
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M8.1875 9.5L10.9609 3.95703L13.7344 9.5H8.1875Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M13.7344 12.0781L10.9609 17.6211L8.1875 12.0781H13.7344Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__none"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M6.5625 15.5L11 6.63125L15.4375 15.5H6.5625Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__ascending"
-                          },
-                          "children": [
-
-                          ]
-                        },
-                        {
-                          "name": "path",
-                          "attribs": {
-                            "d": "M15.4375 7L11 15.8687L6.5625 7L15.4375 7Z",
-                            "fill": "currentColor",
-                            "className": "gov-sort-icon__descending"
-                          },
-                          "children": [
-
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "html": true,
-                "na": "NA",
-                "align": "right",
-                "headerClassName": "gov-sort-header",
-                "format": {
-                  "cell": {
-                    "digits": 1,
-                    "percent": true
-                  },
-                  "aggregated": {
-                    "digits": 1,
+                    "digits": 0,
                     "percent": true
                   }
                 }
@@ -718,10 +134,7 @@
             "borderless": true,
             "showSortIcon": false,
             "className": "gov-table govuk-table",
-            "language": {
-              "sortLabel": "{name}"
-            },
-            "dataKey": "6ac74ac89de2d46b94a9b49703470cd1",
+            "dataKey": "95320f8521bae891b77a9d9cc38294fe",
             "static": false
           },
           "children": [
@@ -739,7 +152,7 @@
       "deps": [
         {
           "name": "stylecss",
-          "version": "0.3.0.9000",
+          "version": "0.3.0",
           "src": {
             "href": "shinyGovstyle/css"
           },
@@ -753,7 +166,7 @@
         },
         {
           "name": "width-overrides",
-          "version": "0.3.0.9000",
+          "version": "0.3.0",
           "src": {
             "href": "shinyGovstyle/css"
           },
@@ -767,7 +180,7 @@
         },
         {
           "name": "update_page_title",
-          "version": "0.3.0.9000",
+          "version": "0.3.0",
           "src": {
             "href": "shinyGovstyle/js"
           },
@@ -781,13 +194,13 @@
         },
         {
           "name": "reactable-overrides",
-          "version": "0.3.0.9000",
+          "version": "0.3.0",
           "src": {
-            "href": "shinyGovstyle"
+            "href": "shinyGovstyle/css"
           },
           "meta": null,
-          "script": "js/govreactable.js",
-          "stylesheet": "css/reactable-overrides.css",
+          "script": null,
+          "stylesheet": "reactable-overrides.css",
           "head": null,
           "attachment": null,
           "package": null,
