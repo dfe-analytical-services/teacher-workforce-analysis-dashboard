@@ -13,7 +13,11 @@ user_guide_panel <- function() {
       gov_row(
         column(
           12,
-          heading_text("Teacher workforce analysis dashboard user guide", level = 1, size = "l"),
+          heading_text(
+            "Teacher workforce analysis dashboard user guide",
+            level = 1,
+            size = "l"
+          ),
           heading_text("Introduction", level = 2, size = "m"),
           gov_text(
             "The Department for Education (DfE) has developed the ",

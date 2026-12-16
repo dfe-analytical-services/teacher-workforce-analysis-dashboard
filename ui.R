@@ -68,7 +68,6 @@ ui <- function(input, output, session) {
     # Google analytics --------------------------------------------------------
     tags$head(includeHTML(("google-analytics.html"))),
 
-
     # Header ------------------------------------------------------------------
     shinyGovstyle::header(
       org_name = "Department for Education",
