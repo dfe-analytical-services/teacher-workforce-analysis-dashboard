@@ -136,7 +136,7 @@ wider_metrics_tab_panel <- function() {
                   "selected measure is stated below the chart."
                 ),
                 gov_text(
-                  "On the percentage of PGITT trainee need met chart, a dashed line shows 100%, where ",
+                  "On the performance against trainee need chart, a dashed line shows 100%, where ",
                   "the number of trainees recruited equals PGITT trainee need."
                 ),
                 gov_text(
@@ -151,13 +151,20 @@ wider_metrics_tab_panel <- function() {
                   "The number of trainees recruited to postgraduate initial teacher training in each ",
                   "academic year, from the Initial Teacher Training Census."
                 ),
-                gov_text(strong("PGITT trainees that achieved QTS and were teaching")),
+                gov_text(strong("4 month PGITT employment rate")),
                 gov_text(
                   "The percentage of PGITT trainees who were awarded qualified teacher status (QTS) and ",
                   "were teaching in a state-funded school, from the Initial Teacher Training Performance Profiles. ",
                   "This is the employment rate. The academic year is the year in which trainees trained."
                 ),
-                gov_text(strong("Percentage of PGITT trainee need met")),
+                gov_text(
+                  "In the Initial Teacher Training Performance Profiles, the rate is the percentage of trainees ",
+                  "who achieved QTS who are employed in a state-funded school in England. Trainees are those with ",
+                  "a course outcome, meaning they achieved QTS or ended their training without QTS, in the academic ",
+                  "year. Trainee data comes from the Register of trainee teachers, and employment is identified using ",
+                  "the School Workforce Census. The most recent year is provisional and is revised in later publications."
+                ),
+                gov_text(strong("Performance against trainee need")),
                 gov_text(
                   "The number of PGITT trainees recruited as a percentage of PGITT trainee need for that ",
                   "academic year, from the Initial Teacher Training Census. Values above 100% mean more trainees were ",
@@ -180,7 +187,7 @@ wider_metrics_tab_panel <- function() {
                 "the percentage of teachers still in service after qualifying. All of the data in this ",
                 "section comes from the School Workforce Census (SWC), rather than from the teacher ",
                 "workforce model used in the other sections of this dashboard. Figures cover ",
-                "state-funded schools in England."
+                "state-funded schools in England, and include primary, secondary and special schools."
               ),
               measure_choices = choices_retention_measure,
               about = tagList(
@@ -200,6 +207,13 @@ wider_metrics_tab_panel <- function() {
                 )
               ),
               definitions = tagList(
+                gov_text(strong("Scope")),
+                gov_text(
+                  "Entrant and leaver rates and the percentage of teachers still in service include teachers in ",
+                  "primary, secondary and special state-funded schools. This differs from the Teacher Workforce ",
+                  "Model (TWM) used in the Teacher demand and PGITT need section of this dashboard, which ",
+                  "excludes special schools, so figures may not be directly comparable."
+                ),
                 gov_text(strong("Entrant types")),
                 gov_text(
                   "Newly qualified entrants (NQEs) are teachers who gain qualified teacher status and ",
@@ -290,6 +304,12 @@ wider_metrics_tab_panel <- function() {
                   "'Qualified and unqualified teachers' counts both qualified and unqualified ",
                   "teachers, so the ratio is lower."
                 ),
+                gov_text(
+                  "These pupil to teacher ratios are calculated from School Workforce Census (SWC) data. They may ",
+                  "differ from the pupil and teacher numbers in the Teacher demand and PGITT need section of this ",
+                  "dashboard, which come from the Teacher Workforce Model (TWM), as the TWM excludes special ",
+                  "schools and pupil referral units (PRUs)."
+                ),
                 gov_text(strong("Vacancy rates")),
                 gov_text(
                   "Teacher vacancy rates are shown separately for state-funded nursery and primary ",
@@ -339,7 +359,8 @@ wider_metrics_tab_panel <- function() {
                   "selected subject, so it is not comparable between subjects."
                 ),
                 gov_text(
-                  "Rates are shown as percentages. The y axis starts at zero. ",
+                  "Rates are shown as percentages. The y axis starts at zero, except for the percentage of ",
+                  "teachers with qualified teacher status, where it starts at 95%. ",
                   "Different shaped markers are used for each line as well as different colours."
                 )
               ),
@@ -380,7 +401,7 @@ wider_metrics_tab_panel <- function() {
               ),
               data_source = "Teacher Workforce Model (TWM)",
               data_source_link = source_link("Teacher Workforce Model (TWM)", parent_publication),
-              data_updated = twm_data_updated,
+              data_updated = swc_data_updated,
               measure_choices = choices_subject_measure,
               breakdown_choices = choices_subject_breakdown,
               breakdown_label = "Select a subject:",

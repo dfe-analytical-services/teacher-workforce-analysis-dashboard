@@ -238,7 +238,7 @@ test_that("PGITT measures use whole percentages, counts and the right axis title
   )
   expect_equal(
     swc_y_axis_title(itt_measure_names[["need_met"]]),
-    "Percentage of PGITT trainee need met (%)"
+    "Performance against trainee need (%)"
   )
 })
 

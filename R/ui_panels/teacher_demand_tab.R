@@ -387,9 +387,11 @@ teacher_demand_tab_panel <- function() {
                 ),
                 gov_text(
                   "This year, the Teacher Workforce Model has estimated PGITT trainee need ",
-                  "for 2026/27 courses. This refers to trainees that will be recruited during 2025/26, to start ",
-                  "training in September 2026, to become newly qualified teachers in 2027/28, entering ",
-                  "the teacher workforce in September 2027."
+                  "for ", academic_year_label(pgitt_need_year), " courses. This refers to trainees that will be recruited during ",
+                  academic_year_label(pgitt_need_year - 1L), ", to start ",
+                  "training in September ", pgitt_need_year, ", to become newly qualified teachers in ",
+                  academic_year_label(pgitt_need_year + 1L), ", entering ",
+                  "the teacher workforce in September ", pgitt_need_year + 1L, "."
                 ),
 
                 # Top box: flow chart

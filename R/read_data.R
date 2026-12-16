@@ -579,7 +579,7 @@ swc_ptr_teacher_types <- c(
 # Display names for the measures shown on the Teacher retention and turnover, Teacher supply and sufficiency and Teacher qualifications and expertise tabs
 swc_quality_measure_names <- c(
   in_service = "Percentage of teachers still in service after qualifying",
-  qts = "Percentage of teachers with qualified teacher status (QTS)",
+  qts = "Percentage of teachers with qualified teacher status",
   occasional = "Headcount of occasional teachers"
 )
 
@@ -605,11 +605,8 @@ swc_subject_overall <- "All subjects"
 # rather than the SWC, but use the same chart / table / download layout
 itt_measure_names <- c(
   trainees = "Number of PGITT trainees",
-  need_met = "Percentage of PGITT trainee need met",
-  qts_teaching = paste0(
-    "Percentage of PGITT trainees that achieved QTS and were teaching in a ",
-    "state-funded school"
-  )
+  need_met = "Performance against trainee need",
+  qts_teaching = "4 month PGITT employment rate"
 )
 
 # Teaching hours and teachers per 1,000 pupils (full-time equivalent (FTE) teachers) on the
@@ -620,13 +617,24 @@ twm_source <- "Teacher Workforce Model (TWM)"
 itt_census_source <- "Initial Teacher Training Census"
 itt_performance_profiles_source <- "Initial Teacher Training Performance Profiles"
 
+# Publication year of each ITT source (academic year of the publication). Used in
+# chart captions and, with "/" replaced by "-", in the publication URLs in global.R.
+# Update these when new ITT publications are used.
+itt_census_publication_year <- "2025/26"
+itt_performance_profiles_publication_year <- "2024/25"
+
 itt_measure_sources <- c(
   stats::setNames(
-    rep(itt_census_source, 2),
+    rep(paste0(itt_census_source, ", ", itt_census_publication_year, " publication"), 2),
     itt_measure_names[c("trainees", "need_met")]
   ),
   stats::setNames(
-    itt_performance_profiles_source,
+    paste0(
+      itt_performance_profiles_source,
+      ", ",
+      itt_performance_profiles_publication_year,
+      " publication"
+    ),
     itt_measure_names[["qts_teaching"]]
   )
 )
@@ -1180,7 +1188,7 @@ read_swc_subject_long <- function(
 # Hours taught, from the Teacher Workforce Model (TWM), kept as whole hours
 
 read_twm_teaching_hours <- function(
-  file = paste0("data/19_twm_teaching_hours_", twm_data_date, ".parquet")
+  file = paste0("data/19_twm_teaching_hours_", swc_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,
@@ -1195,7 +1203,7 @@ read_twm_teaching_hours <- function(
 # Values are published to 2 dp, and some subjects are small (below 0.1)
 
 read_twm_teachers_per_1000 <- function(
-  file = paste0("data/20_twm_teachers_per_1000_pupils_", twm_data_date, ".parquet")
+  file = paste0("data/20_twm_teachers_per_1000_pupils_", swc_data_date, ".parquet")
 ) {
   read_swc_subject_long(
     file = file,

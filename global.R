@@ -105,9 +105,15 @@ parent_publication <- paste0(
 swc_publication_url <-
   "https://explore-education-statistics.service.gov.uk/find-statistics/school-workforce-in-england/2025"
 itt_census_url <-
-  "https://explore-education-statistics.service.gov.uk/find-statistics/initial-teacher-training-census/2025-26"
+  paste0(
+    "https://explore-education-statistics.service.gov.uk/find-statistics/initial-teacher-training-census/",
+    gsub("/", "-", itt_census_publication_year)
+  )
 itt_performance_profiles_url <-
-  "https://explore-education-statistics.service.gov.uk/find-statistics/initial-teacher-training-performance-profiles/2024-25"
+  paste0(
+    "https://explore-education-statistics.service.gov.uk/find-statistics/initial-teacher-training-performance-profiles/",
+    gsub("/", "-", itt_performance_profiles_publication_year)
+  )
 
 # Teacher demand and PGITT need data are read from the Explore education
 # statistics (EES) API when the app starts, falling back to the saved parquet
@@ -289,7 +295,7 @@ names(choices_flow_type) <- flow_type_labels
 
 # Date the SWC measures data files were produced (matches the file names in
 # data/). Used in download file names and the 'Data last updated' text.
-swc_data_date <- "2026-12-10"
+swc_data_date <- "2026-12-15"
 
 # Same date in the d/m/yyyy format used elsewhere in the dashboard
 swc_data_updated <- format_dashboard_date(swc_data_date)
@@ -385,7 +391,7 @@ choices_subject_breakdown <- choices_subject_breakdown_by_measure[[1]]
 # Teacher training and recruitment tab (from the Initial Teacher Training Census and Initial Teacher Training Performance Profiles) ----
 
 # Date the ITT data files were produced (matches the file names in data/)
-itt_data_date <- "2026-12-10"
+itt_data_date <- "2026-12-15"
 
 itt_data_updated <- format_dashboard_date(itt_data_date)
 

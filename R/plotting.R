@@ -572,9 +572,9 @@ plot_drivers_waterfall <- function(df_raw) {
     "Drivers of change in ",
     title_prefix,
     " PGITT need: ",
-    sub(" PGITT need$", "", end_label),
+    sub(" PGITT need$", "", start_label),
     " vs ",
-    sub(" PGITT need$", "", start_label)
+    sub(" PGITT need$", "", end_label)
   )
 
   # Build the interactive waterfall chart
@@ -629,8 +629,8 @@ plot_drivers_waterfall <- function(df_raw) {
       breaks = c("total", "increase", "decrease"),
       labels = c(
         total = "PGITT trainee need",
-        increase = "Driver increases need",
-        decrease = "Driver decreases need"
+        increase = "Driver increases trainee need",
+        decrease = "Driver decreases trainee need"
       ),
       name = NULL
     ) +
@@ -1006,6 +1006,15 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
   # Ensure there's always a gridline above the highest data point
   y_breaks <- y_breaks_with_headroom(max(df$value, na.rm = TRUE))
 
+  # The percentage of teachers with QTS is always very high, so its y axis starts
+  # at 95% rather than zero to make changes over time visible
+  y_min <- 0
+
+  if (identical(measure_name, swc_quality_measure_names[["qts"]])) {
+    y_min <- 0.95
+    y_breaks <- seq(y_min, 1, by = 0.01)
+  }
+
   # Label every other year, anchored on the latest year so it is always labelled
   years_for_axis <- df %>%
     dplyr::pull(start_year) %>%
@@ -1021,6 +1030,20 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
   )
   line_shapes <- c(16, 17, 15, 18, 4, 3)
   n_lines <- nlevels(df$breakdown)
+
+  # The total line is black on the occasional teachers chart, with primary and
+  # secondary keeping the first two colours used for them on the other charts
+  line_colours <- line_colours[seq_len(n_lines)]
+
+  if (identical(measure_name, swc_quality_measure_names[["occasional"]]) &&
+    "Total" %in% levels(df$breakdown)) {
+    phase_colours <- c(
+      "State-funded nursery and primary" = "#12436D",
+      "State-funded secondary" = "#28A197",
+      "Total" = "#000000"
+    )
+    line_colours <- unname(phase_colours[levels(df$breakdown)])
+  }
 
   # The percentage of PGITT trainee need met has a reference line at 100%
   # (need fully met), so the y axis must reach at least 100%
@@ -1083,17 +1106,24 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
     ggplot2::scale_y_continuous(
       labels = value_label,
       breaks = y_breaks,
-      limits = c(0, max(y_breaks)),
+      limits = c(y_min, max(y_breaks)),
       expand = ggplot2::expansion(mult = c(0, 0.02))
     ) +
     ggplot2::scale_colour_manual(
       name = "",
-      values = line_colours[seq_len(n_lines)]
+      values = line_colours
     ) +
     ggplot2::scale_shape_manual(
       name = "",
       values = line_shapes[seq_len(n_lines)]
     ) +
+    # Long legends (e.g. the five entrant types) are split across two columns so the text is not cut off
+    (if (n_lines > 3) {
+      ggplot2::guides(
+        colour = ggplot2::guide_legend(ncol = 2, byrow = TRUE),
+        shape = ggplot2::guide_legend(ncol = 2, byrow = TRUE)
+      )
+    }) +
     ggplot2::labs(
       title = build_swc_measure_title(df, title_breakdown),
       caption = paste0(

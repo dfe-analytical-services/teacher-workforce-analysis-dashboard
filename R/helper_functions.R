@@ -16,13 +16,13 @@ academic_year_label <- function(start_year, sep = "/") {
   paste0(start_year, sep, sprintf("%02d", (start_year + 1L) %% 100L))
 }
 
-# Convert a "yyyy-mm-dd" date to the d/m/yyyy format used in the dashboard,
-# e.g. "2026-04-23" -> "23/4/2026"
+# Convert a "yyyy-mm-dd" date to the dd/mm/yyyy format used in the dashboard,
+# e.g. "2026-04-23" -> "23/04/2026"
 format_dashboard_date <- function(date) {
   date <- as.Date(date)
   paste(
-    as.integer(format(date, "%d")),
-    as.integer(format(date, "%m")),
+    format(date, "%d"),
+    format(date, "%m"),
     format(date, "%Y"),
     sep = "/"
   )
@@ -231,9 +231,9 @@ build_drivers_table_title <- function(df) {
   paste0(
     title_prefix,
     " PGITT trainee need: ",
-    need_years[["current"]],
+    need_years[["previous"]],
     " vs ",
-    need_years[["previous"]]
+    need_years[["current"]]
   )
 }
 
@@ -535,9 +535,9 @@ swc_x_axis_title <- function(measure) {
 }
 
 swc_y_axis_title <- function(measure) {
-  # The full measure name is too long to fit along the y axis
-  if (identical(as.character(measure)[1], itt_measure_names[["qts_teaching"]])) {
-    "Achieved QTS and teaching (%)"
+  # The chart title (the measure name) leaves out "QTS", so the y axis uses the abbreviation
+  if (identical(as.character(measure)[1], swc_quality_measure_names[["qts"]])) {
+    "Percentage of teachers with QTS"
   } else if (swc_value_type(measure) == "rate") {
     paste0(as.character(measure)[1], " (%)")
   } else {

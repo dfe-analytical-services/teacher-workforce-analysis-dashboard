@@ -159,7 +159,7 @@ server <- function(input, output, session) {
       "Subject-level teacher supply",
       parent_pub_link,
       "Full-time equivalent (FTE) teachers per 1,000 pupils and teaching hours charts",
-      twm_data_updated
+      swc_data_updated
     )
 
     govReactable(
@@ -220,16 +220,16 @@ server <- function(input, output, session) {
     if (for_download) {
       p <- p +
         theme(
-          text = element_text(size = 18),
-          axis.title.x = element_text(size = 20),
-          axis.title.y.left = element_text(size = 20),
-          axis.title.y.right = element_text(size = 20),
-          axis.text.x = element_text(size = 18),
+          text = element_text(size = 26),
+          axis.title.x = element_text(size = 30),
+          axis.title.y.left = element_text(size = 30),
+          axis.title.y.right = element_text(size = 30),
+          axis.text.x = element_text(size = 28),
           # The base plot sets side-specific y text, which takes precedence
           # over axis.text.y, so size must be set on each side explicitly
-          axis.text.y.left = element_text(size = 18),
-          axis.text.y.right = element_text(size = 18),
-          legend.text = element_text(size = 18),
+          axis.text.y.left = element_text(size = 28),
+          axis.text.y.right = element_text(size = 28),
+          legend.text = element_text(size = 28),
 
           # Set white background for downloads - prevents issue
           # with devices not rendering the transparent bg properly
@@ -288,6 +288,7 @@ server <- function(input, output, session) {
 
   output$pupil_teacher_table <- renderGovReactable({
     df <- pt_data_filtered() %>%
+      dplyr::arrange(start_year) %>%
       dplyr::select(
         `Academic year` = academic_year,
         Projection = projection,
@@ -315,6 +316,7 @@ server <- function(input, output, session) {
 
   download_table_pupil_teacher_data <- reactive({
     pt_data_filtered() %>%
+      dplyr::arrange(start_year) %>%
       dplyr::mutate(
         `Academic year` = academic_year,
         Projection = projection

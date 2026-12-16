@@ -220,7 +220,7 @@ test_that("{shinytest2} recording: initial_state", {
   app$wait_for_idle(500)
   app$expect_values(input = all_inputs, output = all_outputs)
 
-  app$set_inputs(filter_training_measure = "Percentage of PGITT trainee need met")
+  app$set_inputs(filter_training_measure = "Performance against trainee need")
   app$set_inputs(main_tabs_training_measures = "Table")
   app$wait_for_idle(500)
   app$expect_values(input = all_inputs, output = all_outputs)

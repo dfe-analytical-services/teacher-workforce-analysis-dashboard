@@ -102,7 +102,7 @@ test_that("the qualifications tab shows the selected subject alongside 'All subj
       names(csv),
       c("Measure", "Academic year", "Biology (%)", "All subjects (%)")
     )
-    expect_equal(nrow(csv), 15)
+    expect_equal(nrow(csv), 16)
 
     # Percentages, not proportions
     expect_true(all(csv$`Biology (%)` > 1))
