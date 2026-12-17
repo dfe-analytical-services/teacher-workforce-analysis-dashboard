@@ -21,7 +21,7 @@ read_pupil_teacher_numbers <- function(
   clean_pupil_teacher_numbers(read_parquet(file))
 }
 
-# Validate and tidy raw pupil and teacher numbers (from parquet or the API)
+# Validate and tidy raw pupil and teacher numbers (from parquet)
 clean_pupil_teacher_numbers <- function(df) {
   df <- df %>%
     # convert column names to snake_case
@@ -112,7 +112,7 @@ read_pgitt_need_timeseries <- function(
   clean_pgitt_need_timeseries(read_parquet(file))
 }
 
-# Validate and tidy raw PGITT need data (from parquet or the API)
+# Validate and tidy raw PGITT need data (from parquet)
 clean_pgitt_need_timeseries <- function(df) {
   df <- df %>%
     # convert column names to snake_case
