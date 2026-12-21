@@ -414,7 +414,7 @@ swc_subject_overall <- "All subjects"
 itt_measure_names <- c(
   trainees = "Number of PGITT trainees",
   need_met = "Performance against trainee need",
-  qts_teaching = "4 month PGITT employment rate"
+  qts_teaching = "16 month PGITT employment rate"
 )
 
 # Teaching hours and teachers per 1,000 pupils (full-time equivalent (FTE) teachers) on the

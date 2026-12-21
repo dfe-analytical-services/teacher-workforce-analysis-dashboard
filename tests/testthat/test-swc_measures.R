@@ -283,3 +283,16 @@ test_that("in service chart labels the x axis as the year of qualification", {
     "Academic year of qualification"
   )
 })
+
+test_that("plot_swc_measures() fixes the specialism rate y axis from 0% to 100%", {
+  df <- make_swc_df(swc_subject_measure_names[["specialism"]]) |>
+    dplyr::mutate(value = 0.3)
+
+  p <- plot_swc_measures(df, title_breakdown = "Biology")
+
+  expect_equal(
+    ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range[2] >= 1,
+    TRUE
+  )
+  expect_equal(ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$breaks |> stats::na.omit() |> max(), 1)
+})

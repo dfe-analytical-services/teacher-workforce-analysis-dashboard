@@ -151,11 +151,11 @@ wider_metrics_tab_panel <- function() {
                   "The number of trainees recruited to postgraduate initial teacher training in each ",
                   "academic year, from the Initial Teacher Training Census."
                 ),
-                gov_text(strong("4 month PGITT employment rate")),
+                gov_text(strong("16 month PGITT employment rate")),
                 gov_text(
                   "The percentage of PGITT trainees who were awarded qualified teacher status (QTS) and ",
                   "were teaching in a state-funded school, from the Initial Teacher Training Performance Profiles. ",
-                  "This is the employment rate. The academic year is the year in which trainees trained."
+                  "This is the published employment rate. The academic year is the year in which trainees trained."
                 ),
                 gov_text(
                   "In the Initial Teacher Training Performance Profiles, the rate is the percentage of trainees ",
@@ -355,8 +355,8 @@ wider_metrics_tab_panel <- function() {
                 ),
                 gov_text(
                   "When the specialism rate is selected, choose a subject. Select 'All subjects' to view ",
-                  "the rate across all secondary subjects. The y axis upper limit changes to fit the ",
-                  "selected subject, so it is not comparable between subjects."
+                  "the rate across all secondary subjects. The y axis for the specialism rate always runs ",
+                  "from 0% to 100%, so charts can be compared between subjects."
                 ),
                 gov_text(
                   "Rates are shown as percentages. The y axis starts at zero, except for the percentage of ",
@@ -416,12 +416,24 @@ wider_metrics_tab_panel <- function() {
                   "a different measure is selected. The selected subject is kept if it is available."
                 ),
                 gov_text(
+                  "Subject figures on this tab cover all teachers of the subject, not only subject ",
+                  "specialists. To see how much of the teaching in a subject is delivered by specialists, ",
+                  "use the specialism rate on the Teacher qualifications and expertise tab."
+                ),
+                gov_text(
                   "Teaching hours are shown as a number of hours and FTE teachers per 1,000 pupils as a number. ",
                   "The y axis starts at zero and its upper limit changes to fit the selected subject, so it ",
                   "is not comparable between subjects."
                 )
               ),
               definitions = tagList(
+                gov_text(strong("Footnote: who is counted as a subject teacher")),
+                gov_text(
+                  "Teachers are counted against every subject they teach, regardless of their own ",
+                  "qualifications. A teacher of a subject on this tab means anyone who teaches that ",
+                  "subject, not only teachers who specialise in it. Subject figures should therefore ",
+                  "not be treated as a count of specialist teachers."
+                ),
                 gov_text(strong("Teachers per 1,000 pupils")),
                 gov_text(
                   "The number of full-time equivalent (FTE) teachers, rather than the headcount of ",

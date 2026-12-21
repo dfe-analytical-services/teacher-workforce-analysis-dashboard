@@ -1015,6 +1015,11 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
     y_breaks <- seq(y_min, 1, by = 0.01)
   }
 
+  # The specialism rate always runs from 0% to 100%, so charts are comparable between subjects
+  if (identical(measure_name, swc_subject_measure_names[["specialism"]])) {
+    y_breaks <- seq(0, 1, by = 0.2)
+  }
+
   # Label every other year, anchored on the latest year so it is always labelled
   years_for_axis <- df %>%
     dplyr::pull(start_year) %>%
