@@ -23,6 +23,9 @@
 # param: breakdown_choices Optional character vector of choices for a second
 #        filter (e.g. subjects). If NULL no second filter is shown
 # param: breakdown_label Label for the second filter
+# param: breakdown_multiple If TRUE the second filter allows up to six choices to be
+#        selected, to compare on the same chart (the server needs the matching
+#        breakdown_multiple = TRUE)
 # param: breakdown_measures Optional character vector of the measures the second
 #        filter applies to. The filter is only shown when one of these is selected.
 #        If NULL the filter is always shown
@@ -46,6 +49,7 @@ wider_metrics_subtab_panel <- function(
   definitions,
   breakdown_choices = NULL,
   breakdown_label = NULL,
+  breakdown_multiple = FALSE,
   breakdown_measures = NULL,
   teacher_type_choices = NULL,
   data_source = "School Workforce Census (SWC)",
@@ -143,12 +147,28 @@ wider_metrics_subtab_panel <- function(
                 )
               },
               if (!is.null(breakdown_choices)) {
-                breakdown_filter <- shinyGovstyle::select_Input(
-                  inputId = paste0("filter_", prefix, "_breakdown"),
-                  label = breakdown_label,
-                  select_text = breakdown_choices,
-                  select_value = breakdown_choices
-                )
+                breakdown_filter <- if (breakdown_multiple) {
+                  # Up to six selections, as there are six chart line colours and shapes
+                  selectizeInput(
+                    inputId = paste0("filter_", prefix, "_breakdown"),
+                    label = breakdown_label,
+                    choices = breakdown_choices,
+                    selected = breakdown_choices[1],
+                    multiple = TRUE,
+                    options = list(
+                      maxItems = 6,
+                      plugins = list("remove_button"),
+                      placeholder = "Select subjects to compare"
+                    )
+                  )
+                } else {
+                  shinyGovstyle::select_Input(
+                    inputId = paste0("filter_", prefix, "_breakdown"),
+                    label = breakdown_label,
+                    select_text = breakdown_choices,
+                    select_value = breakdown_choices
+                  )
+                }
 
                 # Only show the breakdown filter for the measures which use it
                 if (is.null(breakdown_measures)) {

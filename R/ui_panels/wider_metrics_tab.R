@@ -346,7 +346,8 @@ wider_metrics_tab_panel <- function() {
               ),
               measure_choices = choices_qualifications_measure,
               breakdown_choices = choices_qualifications_breakdown,
-              breakdown_label = "Select a subject:",
+              breakdown_label = "Select up to six subjects to compare:",
+              breakdown_multiple = TRUE,
               breakdown_measures = swc_subject_measure_names[["specialism"]],
               about = tagList(
                 gov_text(
@@ -354,8 +355,9 @@ wider_metrics_tab_panel <- function() {
                   "that academic year."
                 ),
                 gov_text(
-                  "When the specialism rate is selected, choose a subject. Select 'All subjects' to view ",
-                  "the rate across all secondary subjects. The y axis for the specialism rate always runs ",
+                  "When the specialism rate is selected, choose up to six subjects to compare on the same ",
+                  "chart. Select 'All subjects' to view or compare against the rate across all secondary ",
+                  "subjects. The y axis for the specialism rate always runs ",
                   "from 0% to 100%, so charts can be compared between subjects."
                 ),
                 gov_text(
@@ -404,12 +406,13 @@ wider_metrics_tab_panel <- function() {
               data_updated = swc_data_updated,
               measure_choices = choices_subject_measure,
               breakdown_choices = choices_subject_breakdown,
-              breakdown_label = "Select a subject:",
+              breakdown_label = "Select up to six subjects to compare:",
+              breakdown_multiple = TRUE,
               about = tagList(
                 gov_text(
-                  "Select a measure, then a subject, to view it over time. Select 'All subjects' to view ",
-                  "the figure across all secondary subjects. Hovering over the chart shows the value for ",
-                  "that academic year."
+                  "Select a measure, then up to six subjects, to view them over time. Select 'All subjects' ",
+                  "to view or compare against the figure across all secondary subjects. Hovering over the ",
+                  "chart shows the value of every line for that academic year."
                 ),
                 gov_text(
                   "The subjects available differ between measures, so the list of subjects updates when ",
@@ -422,8 +425,8 @@ wider_metrics_tab_panel <- function() {
                 ),
                 gov_text(
                   "Teaching hours are shown as a number of hours and FTE teachers per 1,000 pupils as a number. ",
-                  "The y axis starts at zero and its upper limit changes to fit the selected subject, so it ",
-                  "is not comparable between subjects."
+                  "The y axis starts at zero and its upper limit changes to fit the selected subjects, so it ",
+                  "is not comparable between charts. Select subjects together to compare them on one scale."
                 )
               ),
               definitions = tagList(

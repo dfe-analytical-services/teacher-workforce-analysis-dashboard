@@ -1303,6 +1303,7 @@ server <- function(input, output, session) {
     prefix = "qualifications",
     data = swc_qualifications_data,
     breakdown_filter = TRUE,
+    breakdown_multiple = TRUE,
     breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
   )
 
@@ -1316,6 +1317,7 @@ server <- function(input, output, session) {
     prefix = "subject",
     data = twm_subject_data,
     breakdown_filter = TRUE,
+    breakdown_multiple = TRUE,
     breakdown_choices_by_measure = choices_subject_breakdown_by_measure,
     # Both measures on this tab come from the TWM
     file_prefix = "twm",

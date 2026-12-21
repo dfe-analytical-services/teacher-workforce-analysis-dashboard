@@ -33,6 +33,11 @@
 #        (e.g. subject), and only that breakdown is shown. If
 #        breakdown_choices_by_measure is also given, the filter only applies to the
 #        measures named in it; other measures on the tab show all their breakdowns
+# param: breakdown_multiple If TRUE the breakdown filter allows several breakdowns
+#        (e.g. subjects) to be selected and compared on the same chart. The
+#        first choice is used if none are selected
+# param: breakdown_multiple_title Text used in the chart and table title when more than
+#        two breakdowns are selected (one or two are named, e.g. "Biology and Chemistry")
 # param: comparator Optional breakdown which is always shown alongside the
 #        selected breakdown for comparison (e.g. "All subjects"). If NULL only
 #        the selected breakdown is shown, and the y axis scales to it
@@ -53,6 +58,8 @@ wider_metrics_subtab_server <- function(
   prefix,
   data,
   breakdown_filter = FALSE,
+  breakdown_multiple = FALSE,
+  breakdown_multiple_title = "selected subjects",
   comparator = NULL,
   breakdown_choices_by_measure = NULL,
   teacher_type_filter = FALSE,
@@ -95,14 +102,63 @@ wider_metrics_subtab_server <- function(
         selected_measure() %in% names(breakdown_choices_by_measure))
   })
 
-  # Selected breakdown, e.g. subject (NULL if the selected measure has no breakdown filter)
+  # Data for the selected measure, before any breakdown filter is applied
+
+  measure_data <- reactive({
+    measure_in <- selected_measure()
+
+    df <- dplyr::filter(data, measure == measure_in) %>%
+      # Order breakdowns as they appear in the data. Combined datasets share
+      # factor levels across measures, which can otherwise change the order
+      dplyr::mutate(
+        breakdown = factor(as.character(breakdown), levels = unique(as.character(breakdown)))
+      )
+
+    validate(
+      need(nrow(df) > 0, paste0("No rows for measure = ", measure_in))
+    )
+
+    df
+  })
+
+  # Selected breakdown(s), e.g. subjects (NULL if the selected measure has no breakdown
+  # filter). Selections the measure has no data for, left over from a previous measure
+  # until the filter has updated, are dropped. If nothing is left (including when
+  # nothing is selected in a multiple selection filter) the first breakdown is used
 
   selected_breakdown <- reactive({
     if (!breakdown_active()) {
       return(NULL)
     }
-    req(input[[breakdown_id]])
-    input[[breakdown_id]]
+
+    selected <- input[[breakdown_id]]
+
+    if (!breakdown_multiple) {
+      req(selected)
+    }
+
+    available <- levels(measure_data()$breakdown)
+    selected <- intersect(selected, available)
+
+    if (length(selected) == 0) {
+      selected <- available[1]
+    }
+
+    selected
+  })
+
+  # Name for the selected breakdown(s) used in titles and file names
+
+  breakdown_title <- reactive({
+    selected <- selected_breakdown()
+
+    if (is.null(selected)) {
+      NULL
+    } else if (length(selected) <= 2) {
+      paste(selected, collapse = " and ")
+    } else {
+      breakdown_multiple_title
+    }
   })
 
   # Update the breakdown filter when the measure changes, because each measure
@@ -116,12 +172,9 @@ wider_metrics_subtab_server <- function(
         new_choices <- breakdown_choices_by_measure[[selected_measure()]]
         req(new_choices)
 
-        current <- input[[breakdown_id]]
-        new_selected <- if (!is.null(current) && current %in% new_choices) {
-          current
-        } else {
-          new_choices[1]
-        }
+        # Keep any selections the new measure has, otherwise select the first choice
+        kept <- intersect(input[[breakdown_id]], new_choices)
+        new_selected <- if (length(kept) > 0) kept else new_choices[1]
 
         updateSelectInput(
           session,
@@ -138,33 +191,19 @@ wider_metrics_subtab_server <- function(
   # Reactive SWC data filtered by the selected measure (and breakdown)
 
   filtered <- reactive({
-    measure_in <- selected_measure()
-
-    df <- dplyr::filter(data, measure == measure_in) %>%
-      # Order breakdowns as they appear in the data. Combined datasets share
-      # factor levels across measures, which can otherwise change the order
-      dplyr::mutate(
-        breakdown = factor(as.character(breakdown), levels = unique(as.character(breakdown)))
-      )
+    df <- measure_data()
 
     if (breakdown_active()) {
-      # Selected breakdown first, so it takes the first colour on the chart.
-      # A selection left over from a previous measure which this measure has no
-      # data for is replaced by the first breakdown, until the filter has updated
-      selected <- selected_breakdown()
-      if (!selected %in% df$breakdown) {
-        selected <- levels(df$breakdown)[1]
-      }
-      keep <- unique(c(selected, comparator))
+      # Selected breakdown(s) first, so they take the first colours on the chart
+      keep <- intersect(
+        unique(c(selected_breakdown(), comparator)),
+        levels(df$breakdown)
+      )
 
       df <- df %>%
         dplyr::filter(breakdown %in% keep) %>%
         dplyr::mutate(breakdown = factor(as.character(breakdown), levels = keep))
     }
-
-    validate(
-      need(nrow(df) > 0, paste0("No rows for measure = ", measure_in))
-    )
 
     df
   })
@@ -177,7 +216,7 @@ wider_metrics_subtab_server <- function(
   # Keep the look on-screen exactly as is; only enlarge text and add white background if for_download=TRUE
 
   build_plot <- function(df, for_download = FALSE) {
-    p <- plot_swc_measures(df, title_breakdown = selected_breakdown())
+    p <- plot_swc_measures(df, title_breakdown = breakdown_title())
 
     if (for_download) {
       p <- p +
@@ -227,7 +266,7 @@ wider_metrics_subtab_server <- function(
   # Used to keep chart and table titles consistent
 
   title <- reactive({
-    build_swc_measure_title(filtered(), selected_breakdown())
+    build_swc_measure_title(filtered(), breakdown_title())
   })
 
   # Update the table caption to the reactive title
@@ -343,7 +382,7 @@ wider_metrics_subtab_server <- function(
         c(
           file_prefix,
           slug(selected_measure()),
-          if (!is.null(selected_breakdown())) slug(selected_breakdown()),
+          if (!is.null(breakdown_title())) slug(breakdown_title()),
           data_date
         ),
         collapse = "_"

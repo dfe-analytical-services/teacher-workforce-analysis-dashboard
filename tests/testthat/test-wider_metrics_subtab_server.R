@@ -330,3 +330,48 @@ test_that("swc_resolve_measure() only uses the teacher type for the pupil to tea
   expect_error(swc_resolve_measure(swc_ptr_label), "teacher_type")
   expect_error(swc_resolve_measure(swc_ptr_label, "Unknown"), "teacher_type")
 })
+
+
+test_that("the qualifications and subject tabs can compare several subjects on one chart", {
+  server_fn <- function(input, output, session) {
+    wider_metrics_subtab_server(
+      input,
+      output,
+      session,
+      prefix = "qualifications",
+      data = swc_qualifications_data,
+      breakdown_filter = TRUE,
+      breakdown_multiple = TRUE,
+      breakdown_choices_by_measure = choices_qualifications_breakdown_by_measure
+    )
+  }
+
+  shiny::testServer(server_fn, {
+    session$setInputs(
+      filter_qualifications_measure = swc_subject_measure_names[["specialism"]],
+      file_type_qualifications = "CSV (Up to 1 MB)"
+    )
+
+    # Two subjects, in the order selected
+    session$setInputs(filter_qualifications_breakdown = c("Biology", "All subjects"))
+    expect_no_error(output$qualifications_timeseries_plot)
+    expect_no_error(output$table_qualifications_measures)
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
+    expect_equal(
+      names(csv),
+      c("Measure", "Academic year", "Biology (%)", "All subjects (%)")
+    )
+
+    # More than two subjects use the general title
+    session$setInputs(filter_qualifications_breakdown = c("Biology", "Chemistry", "Physics"))
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
+    expect_equal(ncol(csv), 5)
+    expect_match(as.character(output$table_qualifications_title$html), "selected subjects")
+
+    # Clearing the selection falls back to the first subject, rather than erroring
+    session$setInputs(filter_qualifications_breakdown = NULL)
+    csv <- utils::read.csv(output$download_qualifications_measures, check.names = FALSE)
+    expect_equal(ncol(csv), 3)
+    expect_true(startsWith(names(csv)[3], "All subjects"))
+  })
+})
