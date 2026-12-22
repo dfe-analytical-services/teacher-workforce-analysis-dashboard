@@ -1058,6 +1058,11 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
     y_breaks <- y_breaks_with_headroom(max(c(df$value, 1), na.rm = TRUE))
   }
 
+  # The break between models is only shown if the data has years either side of it
+  show_model_break <- show_100_line &&
+    min(df$start_year) < itt_twm_first_year &&
+    max(df$start_year) >= itt_twm_first_year
+
   ggplot2::ggplot(
     df,
     ggplot2::aes(
@@ -1070,6 +1075,38 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
   ) +
     (if (show_100_line) {
       ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "#3D3D3D")
+    }) +
+    # Dotted line where the Teacher Workforce Model (TWM) replaces the Teacher Supply Model (TSM),
+    # so targets either side are not directly comparable. Only drawn if the chart covers both models
+    (if (show_model_break) {
+      list(
+        ggplot2::geom_vline(
+          xintercept = itt_twm_first_year - 0.5,
+          linetype = "dotted",
+          colour = "#3D3D3D",
+          linewidth = 0.9
+        ),
+        ggplot2::annotate(
+          "text",
+          x = itt_twm_first_year - 0.5 - 0.1,
+          y = max(y_breaks),
+          label = "TSM",
+          hjust = 1,
+          vjust = 1,
+          size = 4,
+          colour = "#3D3D3D"
+        ),
+        ggplot2::annotate(
+          "text",
+          x = itt_twm_first_year - 0.5 + 0.1,
+          y = max(y_breaks),
+          label = "TWM",
+          hjust = 0,
+          vjust = 1,
+          size = 4,
+          colour = "#3D3D3D"
+        )
+      )
     }) +
     ggplot2::geom_line(linewidth = 1) +
     ggplot2::geom_point(size = 2.5, na.rm = TRUE) +
@@ -1134,7 +1171,17 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
       caption = paste0(
         "Source: ",
         swc_data_source(measure_name),
-        if (show_100_line) ". Dashed line shows 100% of need met"
+        if (show_100_line) ". Dashed line shows 100% of need met",
+        if (show_model_break) {
+          paste0(
+            ".
+Dotted line marks the change from the Teacher Supply Model (TSM) to the
+",
+            "Teacher Workforce Model (TWM) in ",
+            academic_year_label(itt_twm_first_year),
+            ". Need is not directly comparable either side."
+          )
+        }
       )
     )
 }

@@ -137,7 +137,9 @@ wider_metrics_tab_panel <- function() {
                 ),
                 gov_text(
                   "On the performance against trainee need chart, a dashed line shows 100%, where ",
-                  "the number of trainees recruited equals PGITT trainee need."
+                  "the number of trainees recruited equals PGITT trainee need. A dotted vertical line marks ",
+                  "the change from the Teacher Supply Model (TSM) to the Teacher Workforce Model (TWM) as the ",
+                  "basis for PGITT trainee need, so performance either side of the line is not directly comparable."
                 ),
                 gov_text(
                   "Percentages and numbers of trainees are shown as labelled on each chart. The y axis ",
@@ -169,6 +171,12 @@ wider_metrics_tab_panel <- function() {
                   "The number of PGITT trainees recruited as a percentage of PGITT trainee need for that ",
                   "academic year, from the Initial Teacher Training Census. Values above 100% mean more trainees were ",
                   "recruited than were needed."
+                ),
+                gov_text(
+                  "PGITT trainee need was calculated using the Teacher Supply Model (TSM) up to ",
+                  academic_year_label(itt_twm_first_year - 1L), " and using the Teacher Workforce Model (TWM), ",
+                  "which includes an undersupply adjustment, from ", academic_year_label(itt_twm_first_year),
+                  ". The two sets of need are not directly comparable, so a dotted line on the chart marks the change."
                 )
               )
             ),

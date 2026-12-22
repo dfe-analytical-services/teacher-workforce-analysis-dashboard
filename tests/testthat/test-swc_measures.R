@@ -296,3 +296,38 @@ test_that("plot_swc_measures() fixes the specialism rate y axis from 0% to 100%"
   )
   expect_equal(ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$breaks |> stats::na.omit() |> max(), 1)
 })
+
+test_that("plot_swc_measures() marks the change from TSM to TWM on the need met chart only", {
+  need_met <- make_swc_df(itt_measure_names[["need_met"]]) |>
+    dplyr::mutate(value = 0.9)
+  trainees <- make_swc_df(itt_measure_names[["trainees"]]) |>
+    dplyr::mutate(value = 1000)
+
+  # make_swc_df() may not span the change, so build data that does
+  span <- function(df) {
+    years <- 2019:2024
+    df |>
+      dplyr::distinct(breakdown) |>
+      tidyr::crossing(start_year = years) |>
+      dplyr::mutate(
+        measure = df$measure[1],
+        academic_year = academic_year_label(start_year),
+        value = df$value[1]
+      )
+  }
+
+  vline_x <- function(p) {
+    built <- ggplot2::ggplot_build(p)
+    unlist(lapply(seq_along(p$layers), function(i) {
+      if (inherits(p$layers[[i]]$geom, "GeomVline")) built$data[[i]]$xintercept
+    }))
+  }
+
+  p_need <- plot_swc_measures(span(need_met))
+  expect_no_error(ggplot2::ggplot_build(p_need))
+  expect_match(p_need$labels$caption, "Teacher Supply Model")
+  expect_true((itt_twm_first_year - 0.5) %in% vline_x(p_need))
+
+  p_trainees <- plot_swc_measures(span(trainees))
+  expect_no_match(p_trainees$labels$caption, "Teacher Supply Model")
+})

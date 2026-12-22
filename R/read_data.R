@@ -417,6 +417,11 @@ itt_measure_names <- c(
   qts_teaching = "16 month PGITT employment rate"
 )
 
+# First academic year (start year) for which PGITT trainee need comes from the Teacher Workforce Model
+# (TWM), with its undersupply adjustment. Earlier years use the Teacher Supply Model (TSM), so the
+# need (and so the percentage of need met) is not directly comparable either side of this year
+itt_twm_first_year <- 2021L
+
 # Teaching hours and teachers per 1,000 pupils (full-time equivalent (FTE) teachers) on the
 # Subject-level teacher supply tab come from the Teacher Workforce Model (TWM) rather than the SWC
 twm_source <- "Teacher Workforce Model (TWM)"
