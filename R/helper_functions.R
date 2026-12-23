@@ -419,6 +419,12 @@ source_link <- function(text, url) {
   tags$a(text, href = url, target = "_blank", rel = "noopener noreferrer")
 }
 
+# Adds a full stop straight after a link (or links). Written as a single piece of
+# HTML because separate elements are rendered with a space between them
+with_full_stop <- function(x) {
+  htmltools::HTML(paste0(as.character(x), "."))
+}
+
 # --------------------------------------------------------------------------------------
 # Convert the selected filter options to the measure name used in the SWC data
 # --------------------------------------------------------------------------------------
@@ -614,6 +620,116 @@ build_swc_measure_title <- function(df, breakdown_label = NULL) {
   }
 
   paste0(measure_label, ", ", first_year, " to ", last_year)
+}
+
+# --------------------------------------------------------------------------------------
+# Build text summarising the latest year against the previous year for a measure
+# --------------------------------------------------------------------------------------
+#
+# Used for the text line below the charts in the Wider teacher supply metrics tabs.
+# Nothing is hardcoded: the latest year, the previous year and the values all come
+# from the data passed in, so the text updates when the data or selected measure does.
+#
+# If the measure has an overall breakdown ("Total" or "All subjects") only that is
+# summarised, rather than every subject or type selected on the chart. Otherwise
+# (e.g. primary and secondary phases) each breakdown gets its own sentence. The latest
+# year is found separately for each breakdown, as some measures (e.g. leaver rates, or
+# teachers still in service after a number of years) end in different years.
+#
+# Rates are described using percentage point changes, ratios and counts using the
+# absolute change and the percentage change.
+#
+# param: df A data frame for one measure, with columns measure, breakdown, academic_year,
+#        start_year and value (as returned by the SWC, ITT and TWM data readers)
+# param: total_breakdowns Names of breakdowns which are an overall total, in order of preference
+#
+# return: A character vector with one sentence per breakdown summarised (named with the
+#         breakdown when more than one is summarised). Empty if df has no rows.
+#
+# --------------------------------------------------------------------------------------
+
+build_latest_year_summary <- function(df, total_breakdowns = c("Total", "All subjects")) {
+  required_cols <- c("measure", "breakdown", "academic_year", "start_year", "value")
+  missing_cols <- setdiff(required_cols, names(df))
+
+  if (length(missing_cols) > 0) {
+    stop(
+      "build_latest_year_summary(): data frame is missing required columns: ",
+      paste(missing_cols, collapse = ", ")
+    )
+  }
+
+  df <- df[!is.na(df$value), , drop = FALSE]
+
+  if (nrow(df) == 0) {
+    return(character(0))
+  }
+
+  df$breakdown <- as.character(df$breakdown)
+  measure <- as.character(df$measure[1])
+
+  # Use the overall total if there is one, otherwise summarise every breakdown
+  total <- intersect(total_breakdowns, unique(df$breakdown))
+  breakdowns <- if (length(total) > 0) total[1] else unique(df$breakdown)
+
+  value_type <- swc_value_type(measure)
+  digits <- swc_value_digits(measure)
+  label_value <- swc_value_labeller(measure)
+
+  # Name the measure in the sentence, with the first letter lower-cased to follow "the"
+  # (only the first letter, so acronyms such as PGITT are kept)
+  measure_text <- paste0(tolower(substr(measure, 1, 1)), substr(measure, 2, nchar(measure)))
+  if (grepl("^teachers per", measure_text)) measure_text <- paste("number of", measure_text)
+  verb <- if (grepl("hours$", measure_text)) "were" else "was"
+
+  sentences <- vapply(breakdowns, function(b) {
+    d <- df[df$breakdown == b, , drop = FALSE]
+    latest <- d[which.max(d$start_year), , drop = FALSE]
+    previous <- d[d$start_year == latest$start_year - 1, , drop = FALSE]
+
+    start <- paste0(
+      "In ", latest$academic_year, " the ", measure_text, " ", verb, " ",
+      label_value(latest$value), "."
+    )
+
+    if (nrow(previous) == 0) {
+      return(paste(start, "There is no data for the previous year to compare with."))
+    }
+
+    if (value_type == "rate") {
+      # Percentage point change, compared after rounding to the number of decimal places shown
+      change <- dfeR::round_five_up((latest$value - previous$value) * 100, dp = digits)
+      size <- paste0(format(abs(change), nsmall = digits, trim = TRUE), " percentage points")
+    } else {
+      change <- dfeR::round_five_up(latest$value - previous$value, dp = digits)
+      pct <- dfeR::round_five_up(abs(latest$value - previous$value) / abs(previous$value) * 100, dp = 1)
+      size <- paste0(
+        label_value(abs(latest$value - previous$value)),
+        if (is.finite(pct)) paste0(" (", format(pct, nsmall = 1, trim = TRUE), "%)")
+      )
+    }
+
+    comparison <- if (change > 0) {
+      paste0(size, " higher than")
+    } else if (change < 0) {
+      paste0(size, " lower than")
+    } else {
+      "unchanged from"
+    }
+
+    paste0(
+      start, " This is ", comparison, " the previous year (",
+      previous$academic_year, ": ", label_value(previous$value), ")."
+    )
+  }, character(1))
+
+  if (length(breakdowns) > 1) {
+    sentences <- stats::setNames(sentences, breakdowns)
+  } else {
+    sentences <- unname(sentences)
+  }
+
+  sentences
 }
 
 # --------------------------------------------------------------------------------------

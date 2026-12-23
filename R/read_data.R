@@ -681,8 +681,8 @@ read_swc_measure_data <- function(
 # The long format files label phases 'Primary' and 'Secondary'. They are
 # relabelled to the names used across the dashboard
 swc_phase_labels <- c(
-  "Primary" = "State-funded nursery and primary",
-  "Secondary" = "State-funded secondary"
+  "Primary" = "Primary",
+  "Secondary" = "Secondary"
 )
 
 # Read SWC teacher vacancy rate dataset
@@ -695,8 +695,8 @@ read_swc_vacancies <- function(
     file = file,
     measure = swc_measure_names[["vacancies"]],
     breakdown_order = c(
-      "State-funded nursery and primary",
-      "State-funded secondary"
+      "Primary",
+      "Secondary"
     ),
     dp = 4,
     breakdown_col = "School phase",
@@ -748,8 +748,8 @@ read_swc_ptr_qualified <- function(
     file = file,
     measure = swc_measure_names[["ptr_qualified"]],
     breakdown_order = c(
-      "State-funded nursery and primary",
-      "State-funded secondary"
+      "Primary",
+      "Secondary"
     ),
     dp = 1,
     value_type = "ratio",
@@ -767,8 +767,8 @@ read_swc_ptr_all <- function(
     file = file,
     measure = swc_measure_names[["ptr_all"]],
     breakdown_order = c(
-      "State-funded nursery and primary",
-      "State-funded secondary"
+      "Primary",
+      "Secondary"
     ),
     dp = 1,
     value_type = "ratio",
@@ -807,8 +807,8 @@ read_swc_qts <- function(
     file = file,
     measure = swc_quality_measure_names[["qts"]],
     breakdown_order = c(
-      "State-funded nursery and primary",
-      "State-funded secondary"
+      "Primary",
+      "Secondary"
     ),
     dp = 3,
     breakdown_col = "School phase",
@@ -827,8 +827,8 @@ read_swc_occasional <- function(
     measure = swc_quality_measure_names[["occasional"]],
     breakdown_order = c(
       "Total",
-      "State-funded nursery and primary",
-      "State-funded secondary"
+      "Primary",
+      "Secondary"
     ),
     dp = 0,
     value_type = "count",

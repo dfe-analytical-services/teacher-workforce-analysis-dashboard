@@ -64,8 +64,9 @@ wider_metrics_subtab_panel <- function(
     gov_main_layout(
       heading_text(title, level = 2, size = "m"),
       gov_text(
-        strong("Data source: ", data_source_link, ".")
+        strong("Data source: ", with_full_stop(data_source_link))
       ),
+      gov_text("Data last updated: ", data_updated),
       intro,
       bslib::layout_columns(
         col_widths = bslib::breakpoints(md = c(12, 12), lg = c(8, 4)),
@@ -81,6 +82,11 @@ wider_metrics_subtab_panel <- function(
               outputId = paste0(prefix, "_timeseries_plot"),
               width = NULL,
               height = NULL
+            ),
+            # Latest year against previous year, updated from the server with the measure
+            div(
+              style = "margin-top: 1rem;",
+              uiOutput(paste0(prefix, "_latest_year_text"))
             )
           ),
 
@@ -94,7 +100,7 @@ wider_metrics_subtab_panel <- function(
               heading_level = 3L
             ),
             gov_text(
-              tags$small("Source: ", data_source_link, ".")
+              tags$small("Source: ", with_full_stop(data_source_link))
             )
           ),
 
@@ -193,8 +199,7 @@ wider_metrics_subtab_panel <- function(
             bslib::card_body(
               gov_text(
                 "The data on this tab comes from the ",
-                data_source_link,
-                "."
+                with_full_stop(data_source_link)
               ),
               about
             )
@@ -207,7 +212,7 @@ wider_metrics_subtab_panel <- function(
         bslib::card_header(gov_text("Definitions")),
         bslib::card_body(
           definitions,
-          gov_text("Data source: ", data_source_link, "."),
+          gov_text("Data source: ", with_full_stop(data_source_link)),
           gov_text("Data last updated: ", data_updated)
         )
       )

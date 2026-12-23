@@ -148,7 +148,7 @@ test_that("the qualifications tab's subject filter only applies to the specialis
       names(csv),
       c(
         "Measure", "Academic year",
-        "State-funded nursery and primary (%)", "State-funded secondary (%)"
+        "Primary (%)", "Secondary (%)"
       )
     )
 
@@ -227,7 +227,7 @@ test_that("the occasional teachers download holds whole-number headcounts, not p
       names(csv),
       c(
         "Measure", "Academic year", "Total",
-        "State-funded nursery and primary", "State-funded secondary"
+        "Primary", "Secondary"
       )
     )
     expect_true(all(csv$Total == round(csv$Total)))
@@ -265,7 +265,7 @@ test_that("the pupil to teacher ratio is one measure, with a teacher type filter
 
     # Including unqualified teachers gives a lower ratio
     expect_true(all(
-      csv_all$`State-funded secondary` < csv_qualified$`State-funded secondary`,
+      csv_all$Secondary < csv_qualified$Secondary,
       na.rm = TRUE
     ))
   })

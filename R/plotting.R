@@ -884,9 +884,9 @@ plot_flow_trajectories <- function(df) {
     geom_point(
       ggplot2::aes(
         y = value,
-        colour = factor(publication_year)
+        colour = factor(publication_year),
+        shape = factor(publication_year)
       ),
-      shape = 16,
       size = 2.5,
       na.rm = TRUE
     ) +
@@ -938,8 +938,19 @@ plot_flow_trajectories <- function(df) {
         rev(pub_years)
       )
     ) +
+    # A different marker for each publication as well as a different colour. Same
+    # name and labels as the colour scale so the two legends merge
+    scale_shape_manual(
+      name = "",
+      values = stats::setNames(c(16, 17)[seq_along(pub_years)], rev(pub_years)),
+      labels = stats::setNames(
+        paste0(rev(pub_years), " publication data (dotted line = trajectory)"),
+        rev(pub_years)
+      )
+    ) +
     guides(
-      colour = guide_legend(order = 1)
+      colour = guide_legend(order = 1),
+      shape = guide_legend(order = 1)
     ) +
     ggiraph::geom_vline_interactive(
       data = vline_df,
@@ -1020,12 +1031,14 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
     y_breaks <- seq(0, 1, by = 0.2)
   }
 
-  # Label every other year, anchored on the latest year so it is always labelled
-  years_for_axis <- df %>%
-    dplyr::pull(start_year) %>%
-    unique() %>%
-    sort() %>%
-    (\(.) .[. %% 2 == max(.) %% 2])()
+  # Label every year if there are only a few, otherwise every other year starting from
+  # the first year, so the axis labels start where the data starts
+  all_years <- sort(unique(df$start_year))
+  years_for_axis <- if (length(all_years) <= 8) {
+    all_years
+  } else {
+    all_years[seq(1, length(all_years), by = 2)]
+  }
 
   axis_labels <- academic_year_labels(df, years_for_axis)
 
@@ -1043,8 +1056,8 @@ plot_swc_measures <- function(df, title_breakdown = NULL) {
   if (identical(measure_name, swc_quality_measure_names[["occasional"]]) &&
     "Total" %in% levels(df$breakdown)) {
     phase_colours <- c(
-      "State-funded nursery and primary" = "#12436D",
-      "State-funded secondary" = "#28A197",
+      "Primary" = "#12436D",
+      "Secondary" = "#28A197",
       "Total" = "#000000"
     )
     line_colours <- unname(phase_colours[levels(df$breakdown)])

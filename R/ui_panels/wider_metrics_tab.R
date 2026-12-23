@@ -14,6 +14,7 @@ wider_metrics_tab_panel <- function() {
   bslib::nav_panel(
     "Wider teacher supply metrics",
     gov_main_layout(
+      width = "standard",
       gov_row(
         # Header --------------------------------------------------------------
         column(

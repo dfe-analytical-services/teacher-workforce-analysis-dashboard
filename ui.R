@@ -92,8 +92,8 @@ ui <- function(input, output, session) {
         "or email ittstatistics.publications@education.gov.uk with general queries."
       )
     ),
-    # Each panel sets its own gov_main_layout() width: full width for the
-    # dashboard pages, standard (narrower) for the text-only pages
+    # Each panel sets its own gov_main_layout() width. All pages use the standard
+    # (narrower) width, as on the user guide, which leaves space either side
     bslib::navset_hidden(
       id = "navlistPanel",
       teacher_demand_tab_panel(),

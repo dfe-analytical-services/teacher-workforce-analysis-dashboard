@@ -9,6 +9,7 @@ teacher_demand_tab_panel <- function() {
   bslib::nav_panel(
     "Teacher demand and PGITT need",
     gov_main_layout(
+      width = "standard",
       gov_row(
         # Header --------------------------------------------------------------
         column(
@@ -219,6 +220,7 @@ teacher_demand_tab_panel <- function() {
                   level = 2,
                   size = "m"
                 ),
+                gov_text("Data last updated: ", twm_data_updated),
                 gov_text(
                   "This section shows historic trends in pupil and teacher numbers (including ",
                   "unqualified teachers), alongside projections of both future pupil numbers and the ",
@@ -406,6 +408,7 @@ teacher_demand_tab_panel <- function() {
                   level = 2,
                   size = "m"
                 ),
+                gov_text("Data last updated: ", twm_data_updated),
                 gov_text(
                   "This year, the Teacher Workforce Model has estimated PGITT trainee need ",
                   "for ", academic_year_label(pgitt_need_year), " courses. This refers to trainees that will be recruited during ",
@@ -571,6 +574,7 @@ teacher_demand_tab_panel <- function() {
                   level = 2,
                   size = "m"
                 ),
+                gov_text("Data last updated: ", twm_data_updated),
                 gov_text(
                   "PGITT trainee need by phase and secondary subject, and how this has changed over time from ",
                   pgitt_need_year_range[1], " to ", pgitt_need_year_range[2], ", as estimated by the Teacher Workforce Model."
@@ -723,6 +727,7 @@ teacher_demand_tab_panel <- function() {
                   level = 2,
                   size = "m"
                 ),
+                gov_text("Data last updated: ", twm_data_updated),
                 gov_text(
                   "Comparison of the ", sub(" PGITT need$", "", drivers_need[["previous"]]), " and ", sub(" PGITT need$", "", drivers_need[["current"]]), " PGITT trainee need and the ",
                   "estimated drivers behind these changes."
@@ -962,6 +967,7 @@ teacher_demand_tab_panel <- function() {
               "Flow trajectories",
               gov_main_layout(
                 heading_text("Flow trajectories", level = 2, size = "m"),
+                gov_text("Data last updated: ", twm_data_updated),
                 gov_text(
                   "Trajectories of inflows and outflows to the teacher workforce as estimated ",
                   "by the Teacher Workforce Model."

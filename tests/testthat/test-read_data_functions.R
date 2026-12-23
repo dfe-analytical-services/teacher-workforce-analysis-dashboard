@@ -707,11 +707,11 @@ test_that("read_swc_*() readers label the measure and order breakdowns", {
   )
 
   expected_first <- c(
-    vacancies = "State-funded nursery and primary",
+    vacancies = "Primary",
     entrants = "Total",
     leavers = "Total",
-    ptr_qualified = "State-funded nursery and primary",
-    ptr_all = "State-funded nursery and primary"
+    ptr_qualified = "Primary",
+    ptr_all = "Primary"
   )
 
   for (nm in names(swc_readers)) {
@@ -812,7 +812,7 @@ test_that("read_swc_qts() labels the measure and orders phases", {
   out <- read_swc_qts(write_test_parquet(input))
 
   expect_equal(unique(out$measure), swc_quality_measure_names[["qts"]])
-  expect_equal(levels(out$breakdown)[1], "State-funded nursery and primary")
+  expect_equal(levels(out$breakdown)[1], "Primary")
 })
 
 # Occasional teachers are headcounts: values above 1 are fine, and they are

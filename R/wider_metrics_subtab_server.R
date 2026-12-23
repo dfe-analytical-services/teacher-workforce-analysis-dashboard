@@ -262,6 +262,26 @@ wider_metrics_subtab_server <- function(
     )
   })
 
+  # Text line below the chart: latest year against the previous year for the selected
+  # measure. This uses the overall total where there is one (not each selected subject),
+  # so it only changes with the measure (and teacher type) filters. Without a total
+  # (e.g. primary and secondary) each breakdown gets a line
+
+  output[[paste0(prefix, "_latest_year_text")]] <- renderUI({
+    summary <- build_latest_year_summary(measure_data())
+    req(length(summary) > 0)
+
+    if (length(summary) == 1) {
+      gov_text(summary)
+    } else {
+      tags$ul(
+        lapply(seq_along(summary), function(i) {
+          tags$li(gov_text(strong(paste0(names(summary)[i], ": ")), summary[[i]]))
+        })
+      )
+    }
+  })
+
   # Reactive title for the selected measure
   # Used to keep chart and table titles consistent
 
